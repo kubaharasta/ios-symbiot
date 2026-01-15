@@ -15,7 +15,7 @@ struct ContentView: View {
                     Label("Home", systemImage: "house")
                 }
             
-            ARView()
+            ARViewView()
                 .tabItem {
                     Label("AR", systemImage: "arkit")
                 }

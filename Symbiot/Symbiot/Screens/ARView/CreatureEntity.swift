@@ -1,0 +1,575 @@
+//
+//  CreatureEntity.swift
+//  Symbiot
+//
+//  Created by Michaela Farlíková on 15.01.2026.
+//
+
+
+
+import Foundation
+import RealityKit
+import UIKit
+import Combine
+
+
+final class CreatureEntity: Entity {
+
+    private let body: ModelEntity
+    private let head: ModelEntity
+    private let leftArm: ModelEntity
+    private let rightArm: ModelEntity
+    private let leftLeg: ModelEntity
+    private let rightLeg: ModelEntity
+
+    private var material: SimpleMaterial
+    private var currentTint: UIColor = .systemYellow
+    
+    private var effectRoot: Entity?
+    private var effectSubscription: Cancellable?
+    private var particleParams: [ParticleParam] = []
+    private var effectTime: Float = 0
+    
+    private var idleSubscription: Cancellable?
+    private var idleTime: Float = 0
+
+    private var bodyBaseTransform: Transform = .identity
+    private var headBaseTransform: Transform = .identity
+    private var leftArmBaseTransform: Transform = .identity
+    private var rightArmBaseTransform: Transform = .identity
+
+    private var waveSubscription: Cancellable?
+    private var waveTime: Float = 0
+    private var rightArmWaveBase: Transform = .identity
+    
+    private var isWavingRight = false
+    
+    private var initialTransform: Transform?
+
+
+
+
+
+    required init() {
+        //self.material = SimpleMaterial(color: .yellow, roughness: 0.4, isMetallic: false)
+
+        // init()
+        self.material = SimpleMaterial(color: .white, roughness: 0.15, isMetallic: false)
+        self.material.color = .init(tint: UIColor.systemYellow.withAlphaComponent(0.98), texture: nil)
+
+
+        
+        // MENŠÍ TĚLO + lehký elipsoid (scale)
+        body = ModelEntity(
+            mesh: .generateSphere(radius: 0.055),
+            materials: [material]
+        )
+        body.scale = [1.0, 1.18, 0.95]
+        
+        let bodyGlow = PointLight()
+        bodyGlow.name = "body_glow"
+        bodyGlow.position = body.position
+        bodyGlow.light.intensity = 2500          // brighter = more glow
+        bodyGlow.light.attenuationRadius = 0.20  // how far light reaches
+        bodyGlow.light.color = .white
+        
+        body.addChild(bodyGlow)
+
+        // VĚTŠÍ HLAVA + lehké zploštění
+        head = ModelEntity(
+            mesh: .generateSphere(radius: 0.075),
+            materials: [material]
+        )
+        head.scale = [1.15, 0.83, 0.95]
+
+        // KRATŠÍ, baculatější končetiny
+        leftArm  = makeCapsule(radius: 0.014, height: 0.030, material: material)
+        rightArm = makeCapsule(radius: 0.014, height: 0.030, material: material)
+
+        leftLeg  = makeCapsule(radius: 0.016, height: 0.040, material: material)
+        rightLeg = makeCapsule(radius: 0.016, height: 0.040, material: material)
+
+        // (VOLITELNÉ, ale hodně pomáhá siluetě) malá "chodidla"
+        let leftFoot = ModelEntity(mesh: .generateSphere(radius: 0.020), materials: [material])
+        let rightFoot = ModelEntity(mesh: .generateSphere(radius: 0.020), materials: [material])
+        leftFoot.position = [0, -0.020, 0.010]
+        rightFoot.position = [0, -0.020, 0.010]
+        leftFoot.scale = [1.1, 0.75, 1.2]
+        rightFoot.scale = [1.1, 0.75, 1.2]
+        leftLeg.addChild(leftFoot)
+        rightLeg.addChild(rightFoot)
+
+        // Oči + pusa (jen tvar/proporce)
+        let eyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
+
+        let leftEye = ModelEntity(
+            mesh: .generateSphere(radius: 0.020),
+            materials: [eyeMaterial]
+        )
+
+        let rightEye = ModelEntity(
+            mesh: .generateSphere(radius: 0.020),
+            materials: [eyeMaterial]
+        )
+
+        let mouth = ModelEntity(
+            mesh: .generateBox(size: [0.018, 0.006, 0.003]),
+            materials: [eyeMaterial]
+        )
+
+        head.addChild(leftEye)
+        head.addChild(rightEye)
+        head.addChild(mouth)
+
+        // Umístění obličeje víc dopředu (na "čumáček" koule)
+        leftEye.position = [-0.030, 0.002, 0.060]
+        rightEye.position = [0.030, 0.002, 0.060]
+        mouth.position = [0, -0.020, 0.072]
+
+        // Anténky
+        let leftAntenna = makeAntenna(material: material)
+        let rightAntenna = makeAntenna(material: material)
+
+        leftAntenna.position = [-0.030, 0.070, 0.000]
+        rightAntenna.position = [0.030, 0.070, 0.000]
+
+        // vytočení antének ven
+        leftAntenna.transform.rotation = simd_quatf(angle: .pi / 10, axis: [0, 0, 1])
+        rightAntenna.transform.rotation = simd_quatf(angle: -.pi / 10, axis: [0, 0, 1])
+
+        head.addChild(leftAntenna)
+        head.addChild(rightAntenna)
+
+        // jemné "roztomilé" natočení paží dolů a ven
+        leftArm.transform.rotation = simd_quatf(angle: .pi / 7, axis: [0, 0, -1])
+        rightArm.transform.rotation = simd_quatf(angle: -.pi / 7, axis: [0, 0, -1])
+
+        leftEye.name = "eye_left"
+        rightEye.name = "eye_right"
+        mouth.name = "mouth"
+        
+        
+        super.init()
+        addEffect(count: 20)
+        updateAntennaGlowColor(currentTint)
+        assembleCreature()
+        playIdleAnimation()
+        
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func updateAntennaGlowColor(_ color: UIColor) {
+        let rkColor = UIColor(cgColor: color.cgColor) // ensures compatible cgColor
+
+        func recurse(_ entity: Entity) {
+            if entity.name == "antenna_glow", let light = entity as? PointLight {
+                light.light.color = rkColor
+            }
+            for child in entity.children {
+                recurse(child)
+            }
+        }
+
+        recurse(self)
+    }
+    private func startIdleUpdates() {
+        // počkej, než bude entita ve scéně
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in
+                self?.startIdleUpdates()
+            }
+            return
+        }
+
+        idleSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
+            guard let self else { return }
+            self.idleTime += Float(event.deltaTime)
+
+            // --- TĚLO: jemné "dýchání" + mikro sway ---
+            let breathe = sin(self.idleTime * 1.2) * 0.008          // nahoru/dolů
+            let swayZ   = sin(self.idleTime * 0.9) * 0.05           // lehký náklon do stran
+            let swayY   = sin(self.idleTime * 0.6) * 0.04           // lehký otočení
+
+            var bodyT = self.bodyBaseTransform
+            bodyT.translation.y += breathe
+            bodyT.rotation = self.bodyBaseTransform.rotation
+                * simd_quatf(angle: swayY, axis: [0, 1, 0])
+                * simd_quatf(angle: swayZ, axis: [0, 0, 1])
+            self.body.transform = bodyT
+
+            // --- HLAVA: jemné rozhlížení + kývnutí ---
+            let headYaw  = sin(self.idleTime * 0.75 + 0.4) * 0.18   // rozhlížení
+            let headPitch = sin(self.idleTime * 1.05) * 0.07        // kývnutí
+            let headRoll  = sin(self.idleTime * 0.85) * 0.06        // jemný náklon
+
+            var headT = self.headBaseTransform
+            // maličko "plave" s tělem
+            headT.translation.y += sin(self.idleTime * 1.2) * 0.003
+            headT.rotation = self.headBaseTransform.rotation
+                * simd_quatf(angle: headYaw, axis: [0, 1, 0])
+                * simd_quatf(angle: headPitch, axis: [1, 0, 0])
+                * simd_quatf(angle: headRoll, axis: [0, 0, 1])
+            self.head.transform = headT
+
+            // --- RUCE: proti sobě, trochu nepravidelně ---
+            let armSwing = sin(self.idleTime * 1.35) * 0.28
+            let armSwing2 = sin(self.idleTime * 0.95 + 1.7) * 0.12   // druhá složka pro "neumělost"
+
+            var lArmT = self.leftArmBaseTransform
+            lArmT.rotation = self.leftArmBaseTransform.rotation
+                * simd_quatf(angle: armSwing + armSwing2, axis: [1, 0, 0])
+                * simd_quatf(angle: 0.06 * sin(self.idleTime * 1.1), axis: [0, 0, 1])
+            self.leftArm.transform = lArmT
+
+            var rArmT = self.rightArmBaseTransform
+            rArmT.rotation = self.rightArmBaseTransform.rotation
+                * simd_quatf(angle: -(armSwing * 0.95) + armSwing2, axis: [1, 0, 0])
+                * simd_quatf(angle: -0.06 * sin(self.idleTime * 1.1), axis: [0, 0, 1])
+
+            // ✅ Idle nebude přepisovat pravou ruku během mávání
+            if !self.isWavingRight {
+                self.rightArm.transform = rArmT
+            }
+
+        }
+    }
+
+    
+    //Efekty
+    func addEffect(count: Int = 30) {
+        if effectRoot != nil { return }
+
+        let root = Entity()
+        root.position = [0, 0.02, 0]   // střed efektu (tělo)
+        addChild(root)
+        effectRoot = root
+
+        particleParams.removeAll(keepingCapacity: true)
+        effectTime = 0
+
+        for i in 0..<count {
+            let t = Float(i) / Float(max(count - 1, 1))
+
+            // 🔹 MENŠÍ kuličky
+            let radius = Float.random(in: 0.002...0.005)
+                * (0.7 + 0.6 * (1.0 - t))
+
+            let particle = ModelEntity(
+                mesh: .generateSphere(radius: radius),
+                materials: [material]
+            )
+
+            // 🔹 Orbit parametry
+            let orbitRadius = Float.random(in: 0.06...0.12)
+            let speed = Float.random(in: 0.8...1.8) * (Bool.random() ? 1 : -1)
+            let phase = Float.random(in: 0...(2 * .pi))
+
+            // 🔹 výška – od nohou až NAD HLAVU
+            let yBase = Float.random(in: -0.08...0.18)
+
+            let yAmp = Float.random(in: 0.01...0.04)
+            let verticalSpeed = Float.random(in: 0.6...1.4)
+
+            let param = ParticleParam(
+                orbitRadius: orbitRadius,
+                speed: speed,
+                phase: phase,
+                yBase: yBase,
+                yAmp: yAmp,
+                verticalSpeed: verticalSpeed
+            )
+
+            particleParams.append(param)
+
+            // 🔹 počáteční pozice (aby byly hned vidět)
+            let x0 = cos(phase) * orbitRadius
+            let z0 = sin(phase) * orbitRadius
+            particle.position = [x0, yBase, z0]
+
+            root.addChild(particle)
+        }
+
+        startEffectUpdates()
+    }
+
+
+    private func startEffectUpdates() {
+        guard effectSubscription == nil else { return }
+        guard let root = effectRoot else { return }
+
+        // počkej, až bude entita ve scéně
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in
+                self?.startEffectUpdates()
+            }
+            return
+        }
+
+        effectSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
+            guard let self, let root = self.effectRoot else { return }
+
+            self.effectTime += Float(event.deltaTime)
+
+            for (i, child) in root.children.enumerated() {
+                guard i < self.particleParams.count else { continue }
+                let p = self.particleParams[i]
+
+                let a = self.effectTime * p.speed + p.phase
+
+                // 🔁 orbit kolem osy Y
+                let x = cos(a) * p.orbitRadius
+                let z = sin(a) * p.orbitRadius
+
+                // 🧬 HELIX – pohyb nahoru/dolů kolem HLAVY
+                let yTravel = sin(self.effectTime * p.verticalSpeed + p.phase)
+                let y = p.yBase
+                    + yTravel * 0.12     // ← výška spirály (zvyš pro víc kolem antén)
+                    + sin(self.effectTime * 1.8 + p.phase) * p.yAmp
+
+                // jemné rozbití kruhu
+                let wobble = 0.01 * sin(self.effectTime * 2.2 + Float(i))
+
+                child.position = [x + wobble, y, z - wobble]
+            }
+        }
+    }
+
+
+
+    
+}
+
+private extension CreatureEntity {
+
+    func assembleCreature() {
+        addChild(body)
+
+        // hlava větší a "posazená" blíž k tělu
+        head.position = [0, 0.095, 0]
+        body.addChild(head)
+
+        // paže blíž k tělu a níž
+        leftArm.position = [-0.060, 0.010, 0.000]
+        rightArm.position = [0.060, 0.010, 0.000]
+
+        // kratší nohy, blíž u sebe (a kvůli chodidlům lehce dopředu v Z)
+        leftLeg.position = [-0.026, -0.075, 0.000]
+        rightLeg.position = [0.026, -0.075, 0.000]
+
+        body.addChild(leftArm)
+        body.addChild(rightArm)
+        body.addChild(leftLeg)
+        body.addChild(rightLeg)
+    }
+}
+
+extension CreatureEntity {
+
+    func waveRightHand(duration: Float = 1.2, waves: Int = 3) {
+        // když už mává, nespouštěj znovu
+        guard waveSubscription == nil else { return }
+
+        isWavingRight = true
+
+        // uloží aktuální transform (bere v potaz i idle)
+        rightArmWaveBase = rightArm.transform
+        waveTime = 0
+
+        startWaveUpdates(duration: max(duration, 0.2), waves: max(waves, 1))
+    }
+
+
+    func stopWave() {
+        waveSubscription?.cancel()
+        waveSubscription = nil
+
+        rightArm.transform = rightArmWaveBase
+        isWavingRight = false
+    }
+
+
+    private func startWaveUpdates(duration: Float, waves: Int) {
+
+        // počkej, než bude entita ve scéně
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in
+                self?.startWaveUpdates(duration: duration, waves: waves)
+            }
+            return
+        }
+
+        let wavesF = Float(waves)
+
+        waveSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] ev in
+            guard let self else { return }
+
+            self.waveTime += Float(ev.deltaTime)
+            let t = min(self.waveTime / duration, 1.0) // 0..1
+
+            // ease in/out
+            let ease = t * t * (3 - 2 * t)
+
+            // mávání: do strany (Z) + trochu dopředu/dozadu (X)
+            let s = sin(t * wavesF * 2 * .pi)
+            let angleZ = s * 0.55 * ease
+            let angleX = sin(t * wavesF * 2 * .pi + .pi / 2) * 0.18 * ease
+
+            var tr = self.rightArmWaveBase
+            tr.rotation =
+                self.rightArmWaveBase.rotation
+                * simd_quatf(angle: angleZ, axis: [0, 0, 1])
+                * simd_quatf(angle: angleX, axis: [1, 0, 0])
+
+            // ✅ tohle je hlavní – tady se ruka reálně nastaví
+            self.rightArm.transform = tr
+
+            if t >= 1.0 {
+                self.stopWave()
+            }
+        }
+    }
+
+}
+
+
+extension CreatureEntity {
+
+    func playIdleAnimation() {
+        // aby se to nespustilo víckrát
+        if idleSubscription != nil { return }
+
+        // uložíme si "základní" transformy (tak jak jsou po assembleCreature)
+        bodyBaseTransform = body.transform
+        headBaseTransform = head.transform
+        leftArmBaseTransform = leftArm.transform
+        rightArmBaseTransform = rightArm.transform
+
+        idleTime = 0
+
+        startIdleUpdates()
+    }
+
+}
+
+extension CreatureEntity {
+
+    func playJumpAnimation() {
+        let up = Transform(translation: [0, 0.15, 0])
+        let down = Transform.identity
+
+        body.move(to: up, relativeTo: self, duration: 0.3, timingFunction: .easeOut)
+        body.move(to: down, relativeTo: self, duration: 0.3, timingFunction: .easeIn)
+    }
+}
+
+extension CreatureEntity {
+
+    func setColor(_ color: UIColor) {
+        let alpha: CGFloat = 0.98
+        material.color = .init(tint: color.withAlphaComponent(alpha), texture: nil)
+        
+        let skip: Set<String> = ["eye_left", "eye_right", "mouth"]
+
+
+        applyMaterialRecursively(material, to: self, skippingNames: skip)
+
+        //parts.forEach { $0.model?.materials = [material] }
+        //effectRoot?.children.forEach {
+        //    ($0 as? ModelEntity)?.model?.materials = [material]
+        //}
+        currentTint = color
+        updateAntennaGlowColor(color)
+
+    }
+
+}
+
+// MARK: - Helpers
+
+func makeCapsule(radius: Float, height: Float, material: Material) -> ModelEntity {
+    let root = ModelEntity()
+
+    let cylinder = ModelEntity(
+        mesh: .generateCylinder(height: height, radius: radius),
+        materials: [material]
+    )
+
+    let top = ModelEntity(
+        mesh: .generateSphere(radius: radius),
+        materials: [material]
+    )
+
+    let bottom = ModelEntity(
+        mesh: .generateSphere(radius: radius),
+        materials: [material]
+    )
+
+    top.position.y = height / 2
+    bottom.position.y = -height / 2
+
+    root.addChild(cylinder)
+    root.addChild(top)
+    root.addChild(bottom)
+
+    return root
+}
+
+func makeAntenna(material: Material) -> ModelEntity {
+    let root = ModelEntity()
+
+    let stem = ModelEntity(
+        mesh: .generateCylinder(height: 0.060, radius: 0.0045),
+        materials: [material]
+    )
+
+    let tip = ModelEntity(
+        mesh: .generateSphere(radius: 0.010),
+        materials: [material]
+    )
+    tip.position.y = 0.035
+    tip.name = "antenna_tip"
+
+    // ---- GLOW LIGHT ----
+    let glow = PointLight()
+    glow.name = "antenna_glow"
+    glow.position = tip.position
+
+    // Tune these as you like:
+    glow.light.intensity = 2500          // brighter = more glow
+    glow.light.attenuationRadius = 0.20  // how far light reaches
+    glow.light.color = .white            // will be updated to current color later
+
+    root.addChild(stem)
+    root.addChild(tip)
+    root.addChild(glow)
+
+    return root
+}
+
+private func applyMaterialRecursively(_ material: Material, to entity: Entity, skippingNames: Set<String> = []) {
+    if skippingNames.contains(entity.name) { return }
+
+    if let modelEntity = entity as? ModelEntity, modelEntity.model != nil {
+        modelEntity.model?.materials = [material]
+    }
+
+    for child in entity.children {
+        applyMaterialRecursively(material, to: child, skippingNames: skippingNames)
+    }
+}
+
+
+
+
+private struct ParticleParam {
+    var orbitRadius: Float
+    var speed: Float
+    var phase: Float
+    var yBase: Float
+    var yAmp: Float
+    var verticalSpeed: Float
+}
+
