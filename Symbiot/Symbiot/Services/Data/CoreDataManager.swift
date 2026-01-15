@@ -1,0 +1,191 @@
+//
+//  CoreDataManager.swift
+//  Symbiot
+//
+//  Created by Michaela Masárová on 15/01/2026.
+//
+
+import CoreData
+
+final class CoreDataManager: DataManaging {
+    private let container: NSPersistentContainer
+    
+    var context: NSManagedObjectContext {
+        container.viewContext
+    }
+    
+    init(container: NSPersistentContainer = NSPersistentContainer(name: "Symbiot")) {
+        self.container = container
+        container.loadPersistentStores { _, error in
+            if let error = error {
+                print("Cannot create persistent store: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    // MARK: - Symbiot CRUD
+    
+    func createSymbiot(name: String?) -> SymbiotEntity {
+        let symbiot = SymbiotEntity(context: context)
+        symbiot.id = UUID()
+        symbiot.name = name
+        symbiot.createdAt = Date()
+        symbiot.lastInteractionAt = Date()
+        
+        // Create and configure appearance (Option 1: defaults in code)
+        let appearance = SymbiotAppearanceEntity(context: context)
+        appearance.primaryColorRed = 0.5
+        appearance.primaryColorGreen = 0.5
+        appearance.primaryColorBlue = 0.5
+        appearance.currentEnvironmentType = EnvironmentType.unknown.rawValue
+        appearance.lastEnvironmentCheckAt = Date()
+        symbiot.appearance = appearance
+        
+        // Create and configure state (Option 1: defaults in code)
+        let state = SymbiotStateEntity(context: context)
+        state.currentHunger = 50.0
+        state.currentEnergy = 50.0
+        state.currentHappiness = 50.0
+        state.currentCleanliness = 50.0
+        state.lastStatsUpdateAt = Date()
+        symbiot.state = state
+        
+        save()
+        return symbiot
+    }
+    
+    func fetchSymbiot() -> SymbiotEntity? {
+        let request = NSFetchRequest<SymbiotEntity>(entityName: "SymbiotEntity")
+        request.fetchLimit = 1
+        
+        do {
+            let symbiot = try context.fetch(request).first
+            return symbiot
+        } catch {
+            print("Error fetching symbiot: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    
+    func saveSymbiot(_ symbiot: SymbiotEntity) {
+        symbiot.state?.lastStatsUpdateAt = Date()
+        save()
+    }
+    
+    func updateSymbiotStats(
+        _ symbiot: SymbiotEntity,
+        hunger: Double?,
+        energy: Double?,
+        happiness: Double?,
+        cleanliness: Double?
+    ) {
+        guard let state = symbiot.state else { return }
+        
+        if let hunger = hunger {
+            state.currentHunger = min(100.0, max(0.0, hunger))
+        }
+        if let energy = energy {
+            state.currentEnergy = min(100.0, max(0.0, energy))
+        }
+        if let happiness = happiness {
+            state.currentHappiness = min(100.0, max(0.0, happiness))
+        }
+        if let cleanliness = cleanliness {
+            state.currentCleanliness = min(100.0, max(0.0, cleanliness))
+        }
+        
+        state.lastStatsUpdateAt = Date()
+        save()
+    }
+    
+    // MARK: - Appearance & Environment
+    
+    func updateSymbiotAppearance(
+        _ symbiot: SymbiotEntity,
+        colorRed: Double?,
+        colorGreen: Double?,
+        colorBlue: Double?,
+        environmentType: EnvironmentType?
+    ) {
+        guard let appearance = symbiot.appearance else { return }
+        
+        if let colorRed = colorRed {
+            appearance.primaryColorRed = min(1.0, max(0.0, colorRed))
+        }
+        if let colorGreen = colorGreen {
+            appearance.primaryColorGreen = min(1.0, max(0.0, colorGreen))
+        }
+        if let colorBlue = colorBlue {
+            appearance.primaryColorBlue = min(1.0, max(0.0, colorBlue))
+        }
+        if let environmentType = environmentType {
+            appearance.currentEnvironmentType = environmentType.rawValue
+            appearance.lastEnvironmentCheckAt = Date()
+        }
+        
+        save()
+    }
+    
+    // MARK: - Stat Snapshots
+    
+    func saveStatSnapshot(for symbiot: SymbiotEntity) {
+        guard let state = symbiot.state else { return }
+        
+        let snapshot = StatSnapshotEntity(
+            context: context,
+            symbiot: symbiot,
+            hunger: state.currentHunger,
+            energy: state.currentEnergy,
+            happiness: state.currentHappiness,
+            cleanliness: state.currentCleanliness
+        )
+        
+        save()
+    }
+    
+    func getStatSnapshots(lastDays days: Int, for symbiot: SymbiotEntity) -> [StatSnapshotEntity] {
+        return StatSnapshotEntity.fetchLastDays(days, for: symbiot, context: context)
+    }
+    
+    func getStressLevels(lastDays days: Int, for symbiot: SymbiotEntity) -> [Double] {
+        let snapshots = getStatSnapshots(lastDays: days, for: symbiot)
+        return snapshots.map { snapshot in
+            if snapshot.calculatedStress > 0 {
+                return snapshot.calculatedStress
+            } else {
+                return StressCalculator.calculateStress(
+                    hunger: snapshot.hunger,
+                    energy: snapshot.energy,
+                    happiness: snapshot.happiness,
+                    cleanliness: snapshot.cleanliness
+                )
+            }
+        }
+    }
+    
+    func cleanupOldSnapshots(keepDays: Int = 30) {
+        let request = NSFetchRequest<StatSnapshotEntity>(entityName: "StatSnapshotEntity")
+        let cutoffDate = Calendar.current.date(byAdding: .day, value: -keepDays, to: Date()) ?? Date()
+        request.predicate = NSPredicate(format: "timestamp < %@", cutoffDate as NSDate)
+        
+        do {
+            let oldSnapshots = try context.fetch(request)
+            oldSnapshots.forEach { context.delete($0) }
+            save()
+        } catch {
+            print("Error cleaning up snapshots: \(error.localizedDescription)")
+        }
+    }
+    
+    // MARK: - Private Helpers
+    
+    private func save() {
+        if context.hasChanges {
+            do {
+                try context.save()
+            } catch {
+                print("Cannot save context: \(error.localizedDescription)")
+            }
+        }
+    }
+}

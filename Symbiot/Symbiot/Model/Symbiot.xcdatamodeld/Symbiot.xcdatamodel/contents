@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24299" systemVersion="25C56" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
+    <entity name="StatSnapshotEntity" representedClassName="StatSnapshotEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="calculatedStress" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="cleanliness" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="energy" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="happiness" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="hunger" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="id" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="symbiot" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SymbiotEntity" inverseName="statSnapshots" inverseEntity="SymbiotEntity"/>
+    </entity>
+    <entity name="SymbiotAppearanceEntity" representedClassName="SymbiotAppearanceEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="currentEnvironmentType" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="lastEnvironmentCheckAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="primaryColorBlue" optional="YES" attributeType="Double" usesScalarValueType="YES"/>
+        <attribute name="primaryColorGreen" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="primaryColorRed" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <relationship name="symbiot" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SymbiotEntity" inverseName="appearance" inverseEntity="SymbiotEntity"/>
+    </entity>
+    <entity name="SymbiotEntity" representedClassName="SymbiotEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="lastInteractionAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="name" optional="YES" attributeType="String"/>
+        <relationship name="appearance" maxCount="1" deletionRule="Cascade" destinationEntity="SymbiotAppearanceEntity" inverseName="symbiot" inverseEntity="SymbiotAppearanceEntity"/>
+        <relationship name="state" maxCount="1" deletionRule="Cascade" destinationEntity="SymbiotStateEntity" inverseName="symbiot" inverseEntity="SymbiotStateEntity"/>
+        <relationship name="statSnapshots" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="StatSnapshotEntity" inverseName="symbiot" inverseEntity="StatSnapshotEntity"/>
+    </entity>
+    <entity name="SymbiotStateEntity" representedClassName="SymbiotStateEntity" syncable="YES" codeGenerationType="class">
+        <attribute name="currentCleanliness" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="currentEnergy" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="currentHappiness" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="currentHunger" optional="YES" attributeType="Double" defaultValueString="50" usesScalarValueType="YES"/>
+        <attribute name="lastStatsUpdateAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="symbiot" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SymbiotEntity" inverseName="state" inverseEntity="SymbiotEntity"/>
+    </entity>
+</model>
