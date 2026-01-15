@@ -1,0 +1,55 @@
+# Xcode Build & Artifacts
+# ============================
+build/
+DerivedData/
+.build/
+*.xcresult
+
+# Core Data / SQLite
+# ============================
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Xcode User Settings (Shared schemes are kept, personal settings ignored)
+# ============================
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+# Xcode 26 AI & Indexing
+# ============================
+.index/
+.clipp-cache/
+*.aichat
+
+# ARKit & RealityKit
+# ============================
+*.arobject
+*.realitypockets
+*.realitycomposer.autosave
+
+# iOS / watchOS Archives & Symbols
+# ============================
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager
+# ============================
+# Do NOT ignore Package.resolved for team projects to ensure version consistency
+.swiftpm/xcode/package.resolved
+
+# General OS files
+# ============================
+.DS_Store
+*.log
+*.swp
+*.lock
+.env
