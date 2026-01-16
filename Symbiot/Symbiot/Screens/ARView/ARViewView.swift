@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ARViewView: View { //Tohle je restartovaný, ale jinak mi pak blbne ARview metoda takže womp womp
-    @State private var showSettings = false
+    let onSettingsTap: () -> Void
     
     @StateObject private var viewModel = ARViewModel()
     
@@ -61,29 +61,14 @@ struct ARViewView: View { //Tohle je restartovaný, ale jinak mi pak blbne ARvie
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Settings") {
-                        showSettings = true
+                        onSettingsTap()
                     }
-                }
-            }
-            .fullScreenCover(isPresented: $showSettings) {
-                NavigationStack {
-                    SettingsView()
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar {
-                            ToolbarItem(placement: .navigationBarLeading) {
-                                Button {
-                                    showSettings = false
-                                } label: {
-                                    HStack {
-                                        Image(systemName: "chevron.left")
-                                        Text("Back")
-                                    }
-                                }
-                            }
-                        }
                 }
             }
         }
     }
 }
 
+#Preview {
+    ARViewView(onSettingsTap: { })
+}

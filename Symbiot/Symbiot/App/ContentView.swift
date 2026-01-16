@@ -8,23 +8,47 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State private var showSettings = false
+    
     var body: some View {
-        TabView {
-            MainScreenView()
-                .tabItem {
-                    Label("Home", systemImage: "house")
-                }
-            
-            ARViewView()
-                .tabItem {
-                    Label("AR", systemImage: "arkit")
-                }
-            
-            StatsView()
-                .tabItem {
-                    Label("Stats", systemImage: "chart.bar")
-                }
+        ZStack {
+            TabView {
+                MainScreenView(onSettingsTap: { showSettings = true })
+                    .tabItem {
+                        Label("Home", systemImage: "house")
+                    }
+                
+                ARViewView(onSettingsTap: { showSettings = true })
+                    .tabItem {
+                        Label("AR", systemImage: "arkit")
+                    }
+                
+                StatsView(onSettingsTap: { showSettings = true })
+                    .tabItem {
+                        Label("Stats", systemImage: "chart.bar")
+                    }
+            }
         }
+        .fullScreenCover(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsView()
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button {
+                                showSettings = false
+                            } label: {
+                                HStack {
+                                    Image(systemName: "chevron.left")
+                                    Text("Back")
+                                }
+                            }
+                        }
+                    }
+            }
+        }
+        
     }
 }
 

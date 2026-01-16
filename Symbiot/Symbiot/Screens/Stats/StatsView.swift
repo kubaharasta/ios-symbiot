@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct StatsView: View {
-    @State private var showSettings = false
+    let onSettingsTap: () -> Void
     
     var body: some View {
         NavigationStack {
@@ -22,26 +22,8 @@ struct StatsView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Settings") {
-                        showSettings = true
+                        onSettingsTap()
                     }
-                }
-            }
-            .fullScreenCover(isPresented: $showSettings) {
-                NavigationStack {
-                    SettingsView()
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar {
-                            ToolbarItem(placement: .navigationBarLeading) {
-                                Button {
-                                    showSettings = false
-                                } label: {
-                                    HStack {
-                                        Image(systemName: "chevron.left")
-                                        Text("Back")
-                                    }
-                                }
-                            }
-                        }
                 }
             }
         }
@@ -49,5 +31,5 @@ struct StatsView: View {
 }
 
 #Preview {
-    StatsView()
+    StatsView(onSettingsTap: { })
 }
