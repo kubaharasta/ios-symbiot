@@ -46,7 +46,7 @@ final class CreatureEntity: Entity {
     
     private var initialTransform: Transform?
 
-
+    private var idlePaused: Bool = false  // NEW: flag pro pauzu idle
 
 
 
@@ -186,6 +186,8 @@ final class CreatureEntity: Entity {
 
         idleSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
             guard let self else { return }
+            if self.idlePaused { return } // NEW: pauza idle
+
             self.idleTime += Float(event.deltaTime)
 
             // --- TĚLO: jemné "dýchání" + mikro sway ---
@@ -452,6 +454,15 @@ extension CreatureEntity {
         startIdleUpdates()
     }
 
+    // NEW: pauznout idle
+    func pauseIdleAnimation() {
+        idlePaused = true
+    }
+
+    // NEW: obnovit idle
+    func resumeIdleAnimation() {
+        idlePaused = false
+    }
 }
 
 extension CreatureEntity {
