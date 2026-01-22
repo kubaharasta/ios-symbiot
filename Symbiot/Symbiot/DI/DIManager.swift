@@ -51,5 +51,17 @@ extension DIContainer {
         register(DataManaging.self, cached: true) {
             CoreDataManager()
         }
+        
+        #if os(iOS)
+        register(WatchConnecting.self, cached: false) {
+            WatchConnector(dataManager: DIContainer.shared.resolve())
+        }
+        #endif
+
+        #if os(watchOS)
+        register(PhoneConnecting.self, cached: false) {
+            PhoneConnector(dataManager: DIContainer.shared.resolve())
+        }
+        #endif
     }
 }

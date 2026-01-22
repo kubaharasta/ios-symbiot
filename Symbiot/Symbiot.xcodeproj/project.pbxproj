@@ -75,6 +75,13 @@
 		B3EE661A2F22C39A0004C1D1 /* Exceptions for "Symbiot" folder in "SymbiotWatch Watch App" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DI/DIManager.swift,
+				Model/EnvironmentType.swift,
+				"Model/StatSnapshotEntity+Extentions.swift",
+				Model/StressCalculator.swift,
+				Model/Symbiot.xcdatamodeld,
+				Services/Data/CoreDataManager.swift,
+				Services/Data/DataManaging.swift,
 				UIComponents/Resources/Colors.swift,
 			);
 			target = B3EE65ED2F22BD1F0004C1D1 /* SymbiotWatch Watch App */;
