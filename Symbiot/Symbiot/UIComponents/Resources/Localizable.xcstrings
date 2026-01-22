@@ -11,6 +11,16 @@
         }
       }
     },
+    "• Drag to rotate • Pinch to zoom • Double‑tap to reset" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "• Potáhnutím otáčejte • Přiblížením nebo oddálením prstů měňte velikost • Dvojitým poklepáním obnovte do původního stavu"
+          }
+        }
+      }
+    },
     "ACKNOWLEDGE" : {
       "localizations" : {
         "cs" : {
@@ -161,6 +171,16 @@
         }
       }
     },
+    "Interact with your Symbiot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interagujte se svým Symbiotem"
+          }
+        }
+      }
+    },
     "Jump" : {
       "localizations" : {
         "cs" : {
@@ -181,22 +201,22 @@
         }
       }
     },
-    "Main Screen" : {
+    "Overview stats will go here" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hlavní obrazovka"
+            "value" : "Tady bude přehled statistik"
           }
         }
       }
     },
-    "Main screen content will go here" : {
+    "Play" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obsah hlavní obrazovky"
+            "value" : "Hrát"
           }
         }
       }
