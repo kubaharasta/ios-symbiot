@@ -17,7 +17,13 @@ struct SymbiotApp: App {
     }
     
     private func ensureSymbiotExists() {
-        if dataManager.fetchSymbiot() == nil {
+        if let symbiot = dataManager.fetchSymbiot() {
+            ColorSchemeManager.shared.updateSymbiotColor(
+                symbiot: symbiot,
+                dataManager: dataManager,
+                animated: false
+            )
+        } else {
             _ = dataManager.createSymbiot(name: nil)
             print("Created initial Symbiot")
         }

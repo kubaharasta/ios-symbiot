@@ -13,6 +13,7 @@ struct NonARCreatureView: UIViewRepresentable {
     // Limity zoomu
     var minScale: Float = 1.0
     var maxScale: Float = 1.4
+    var symbiotColor: UIColor?
 
     var backgroundColor: UIColor = {
         if let cg = UIColor(named: "Background") {
@@ -81,6 +82,12 @@ struct NonARCreatureView: UIViewRepresentable {
         creature.scale = [1, 1, 1]
         rotationNode.addChild(creature)
         context.coordinator.creature = creature
+        
+        // Set color if provided
+        if let color = symbiotColor {
+            creature.setColor(color)
+        }
+        
         creature.playIdleAnimation()
 
         // Gesta
@@ -102,8 +109,11 @@ struct NonARCreatureView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: ARView, context: Context) {
-        // Při každém návratu/aktualizaci vynutit non‑AR režim a NEPRŮHLEDNÉ pozadí
         enforceNonARMode(on: uiView, backgroundColor: backgroundColor)
+        
+        if let color = symbiotColor, let creature = context.coordinator.creature {
+            creature.setColor(color)
+        }
     }
 
     // MARK: - Helpers

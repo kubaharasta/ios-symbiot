@@ -9,7 +9,18 @@ import SwiftUI
 
 enum Colors {
     static let background = Color("Background")
-    static let primary = Color("Primary")
+    
+    // Dynamic color from symbiot, falls back to asset color
+    static var primary: Color {
+        #if os(iOS)
+        let dataManager: DataManaging = DIContainer.shared.resolve()
+        if let symbiot = dataManager.fetchSymbiot() {
+            return ColorSchemeManager.shared.getCurrentColor(for: symbiot)
+        }
+        #endif
+        return Color("Primary")
+    }
+    
     static let secondary = Color("Secondary")
 
     enum Stats {

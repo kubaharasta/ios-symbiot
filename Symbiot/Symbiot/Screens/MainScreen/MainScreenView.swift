@@ -13,6 +13,18 @@ struct MainScreenView: View {
     @State private var isShowingHelp: Bool = false
     @State private var symbiot: SymbiotEntity?
     
+    private var symbiotUIColor: UIColor {
+        guard let symbiot = symbiot, let appearance = symbiot.appearance else {
+            return UIColor.systemYellow
+        }
+        return UIColor(
+            red: CGFloat(appearance.primaryColorRed),
+            green: CGFloat(appearance.primaryColorGreen),
+            blue: CGFloat(appearance.primaryColorBlue),
+            alpha: 1.0
+        )
+    }
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -28,13 +40,13 @@ struct MainScreenView: View {
                                         .fill(.ultraThinMaterial)
                                 )
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 18)
-                                        .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
-                                )
-                                .shadow(color: Colors.primary.opacity(0.4), radius: 10, x: 0, y: 5)
+                            RoundedRectangle(cornerRadius: 18)
+                                .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
+                            )
+                            .shadow(color: Colors.primary.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
-                            NonARCreatureView()
+                            NonARCreatureView(symbiotColor: symbiotUIColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                                 .padding(.zero)
                             

@@ -9,7 +9,6 @@ import CoreData
 import Foundation
 
 extension StatSnapshotEntity {
-    /// Convenience initializer
     convenience init(
         context: NSManagedObjectContext,
         symbiot: SymbiotEntity,
@@ -34,7 +33,6 @@ extension StatSnapshotEntity {
         )
     }
     
-    /// Fetch snapshots for last N days
     static func fetchLastDays(
         _ days: Int,
         for symbiot: SymbiotEntity,

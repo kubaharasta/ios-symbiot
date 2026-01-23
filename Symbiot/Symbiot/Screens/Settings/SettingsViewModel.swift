@@ -10,9 +10,13 @@ import SwiftUI
 @Observable
 class SettingsViewModel {
     var state: SettingsViewState
+    private let colorSchemeManager = ColorSchemeManager.shared
+    private let dataManager: DataManaging
     
     init() {
         self.state = SettingsViewState()
+        self.dataManager = DIContainer.shared.resolve()
+        syncColorSchemeFromManager()
     }
     
     @MainActor
@@ -25,8 +29,22 @@ class SettingsViewModel {
     @MainActor
     func updateColorScheme(_ scheme: String) {
         state.selectedColorScheme = scheme
-        print("TODO: Changed color scheme to \(scheme)...")
-        // TODO: change color scheme
+        
+        if let schemeType = ColorSchemeType(rawValue: scheme) {
+            colorSchemeManager.currentScheme = schemeType
+            
+            if let symbiot = dataManager.fetchSymbiot() {
+                colorSchemeManager.updateSymbiotColor(
+                    symbiot: symbiot,
+                    dataManager: dataManager,
+                    animated: true
+                )
+            }
+        }
+    }
+    
+    private func syncColorSchemeFromManager() {
+        state.selectedColorScheme = colorSchemeManager.currentScheme.rawValue
     }
     
     @MainActor

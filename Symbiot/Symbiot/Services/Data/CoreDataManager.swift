@@ -32,16 +32,6 @@ final class CoreDataManager: DataManaging {
         symbiot.createdAt = Date()
         symbiot.lastInteractionAt = Date()
         
-        // Create and configure appearance (Option 1: defaults in code)
-        let appearance = SymbiotAppearanceEntity(context: context)
-        appearance.primaryColorRed = 0.5
-        appearance.primaryColorGreen = 0.5
-        appearance.primaryColorBlue = 0.5
-        appearance.currentEnvironmentType = EnvironmentType.unknown.rawValue
-        appearance.lastEnvironmentCheckAt = Date()
-        symbiot.appearance = appearance
-        
-        // Create and configure state (Option 1: defaults in code)
         let state = SymbiotStateEntity(context: context)
         state.currentHunger = 50.0
         state.currentEnergy = 50.0
@@ -49,6 +39,21 @@ final class CoreDataManager: DataManaging {
         state.currentCleanliness = 50.0
         state.lastStatsUpdateAt = Date()
         symbiot.state = state
+        
+        let appearance = SymbiotAppearanceEntity(context: context)
+        #if os(iOS)
+        let initialColor = MoodColorCalculator.calculateColor(from: state.currentHappiness)
+        appearance.primaryColorRed = initialColor.red
+        appearance.primaryColorGreen = initialColor.green
+        appearance.primaryColorBlue = initialColor.blue
+        #else
+        appearance.primaryColorRed = 0.5
+        appearance.primaryColorGreen = 0.5
+        appearance.primaryColorBlue = 0.5
+        #endif
+        appearance.currentEnvironmentType = EnvironmentType.unknown.rawValue
+        appearance.lastEnvironmentCheckAt = Date()
+        symbiot.appearance = appearance
         
         save()
         return symbiot
@@ -81,6 +86,8 @@ final class CoreDataManager: DataManaging {
     ) {
         guard let state = symbiot.state else { return }
         
+        let happinessChanged = happiness != nil && state.currentHappiness != happiness
+        
         if let hunger = hunger {
             state.currentHunger = min(100.0, max(0.0, hunger))
         }
@@ -96,6 +103,16 @@ final class CoreDataManager: DataManaging {
         
         state.lastStatsUpdateAt = Date()
         save()
+        
+        #if os(iOS)
+        if happinessChanged || ColorSchemeManager.shared.currentScheme == .mood {
+            ColorSchemeManager.shared.updateSymbiotColor(
+                symbiot: symbiot,
+                dataManager: self,
+                animated: true
+            )
+        }
+        #endif
     }
     
     // MARK: - Appearance & Environment

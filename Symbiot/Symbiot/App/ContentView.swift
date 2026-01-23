@@ -29,6 +29,7 @@ struct ContentView: View {
                         Label("Stats", systemImage: "chart.bar")
                     }
             }
+            .tint(Colors.primary)
         }
         .fullScreenCover(isPresented: $showSettings) {
             NavigationStack {

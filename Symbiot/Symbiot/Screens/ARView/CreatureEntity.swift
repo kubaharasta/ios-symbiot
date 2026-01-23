@@ -23,7 +23,7 @@ final class CreatureEntity: Entity {
     private let rightLeg: ModelEntity
 
     private var material: SimpleMaterial
-    private var currentTint: UIColor = .systemYellow
+    private var currentTint: UIColor = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0) // Default to neutral gray
     
     private var effectRoot: Entity?
     private var effectSubscription: Cancellable?
@@ -51,11 +51,10 @@ final class CreatureEntity: Entity {
 
 
     required init() {
-        //self.material = SimpleMaterial(color: .yellow, roughness: 0.4, isMetallic: false)
-
-        // init()
         self.material = SimpleMaterial(color: .white, roughness: 0.15, isMetallic: false)
-        self.material.color = .init(tint: UIColor.systemYellow.withAlphaComponent(0.98), texture: nil)
+        let defaultColor = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 0.98)
+        self.material.color = .init(tint: defaultColor, texture: nil)
+        self.currentTint = defaultColor
 
 
         
