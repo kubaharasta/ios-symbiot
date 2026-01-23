@@ -64,12 +64,49 @@ final class CoreDataManager: DataManaging {
         request.fetchLimit = 1
         
         do {
-            let symbiot = try context.fetch(request).first
+            guard let symbiot = try context.fetch(request).first else { return nil }
+            applyStatDecay(to: symbiot)
             return symbiot
         } catch {
             print("Error fetching symbiot: \(error.localizedDescription)")
             return nil
         }
+    }
+    
+    private func applyStatDecay(to symbiot: SymbiotEntity) {
+        guard let state = symbiot.state,
+              let lastUpdate = state.lastStatsUpdateAt else { return }
+        
+        #if os(iOS)
+        let isSleeping = StatDecayCalculator.isSleeping()
+        let previousEnergy = state.currentEnergy
+        
+        // Apply decay to hunger, hygiene, and happiness
+        let decayed = StatDecayCalculator.calculateDecayedStats(
+            lastUpdateDate: lastUpdate,
+            currentHunger: state.currentHunger,
+            currentHygiene: state.currentCleanliness,
+            currentHappiness: state.currentHappiness,
+            isSleeping: isSleeping
+        )
+        
+        state.currentHunger = decayed.hunger
+        state.currentCleanliness = decayed.hygiene
+        state.currentHappiness = decayed.happiness
+        
+        // Energy based on circadian rhythm
+        let newEnergy = StatDecayCalculator.calculateEnergyFromTime()
+        
+        // If waking up from sleep, recover to 100%
+        if previousEnergy == 0.0 && newEnergy > 0.0 {
+            state.currentEnergy = 100.0
+        } else {
+            state.currentEnergy = newEnergy
+        }
+        #endif
+        
+        state.lastStatsUpdateAt = Date()
+        save()
     }
     
     func saveSymbiot(_ symbiot: SymbiotEntity) {
