@@ -11,9 +11,14 @@ import SwiftUI
 struct SymbiotApp: App {
     @Injected private var dataManager: DataManaging
     
+    #if os(iOS)
+    @Injected private var notificationManager: NotificationManaging
+    #endif
+    
     init() {
         _ = DIContainer.shared
         ensureSymbiotExists()
+        requestNotificationPermissions()
     }
     
     private func ensureSymbiotExists() {
@@ -28,6 +33,14 @@ struct SymbiotApp: App {
             print("Created initial Symbiot")
         }
     }
+    
+    #if os(iOS)
+    private func requestNotificationPermissions() {
+        Task {
+            _ = await notificationManager.requestAuthorization()
+        }
+    }
+    #endif
     
     var body: some Scene {
         WindowGroup {

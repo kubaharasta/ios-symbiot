@@ -53,6 +53,9 @@ extension DIContainer {
         }
         
         #if os(iOS)
+        register(NotificationManaging.self, cached: true) {
+            NotificationManager.shared
+        }
         register(WatchConnecting.self, cached: false) {
             WatchConnector(dataManager: DIContainer.shared.resolve())
         }

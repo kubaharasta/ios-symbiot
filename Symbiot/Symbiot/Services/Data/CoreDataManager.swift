@@ -14,6 +14,12 @@ final class CoreDataManager: DataManaging {
         container.viewContext
     }
     
+    #if os(iOS)
+    private var notificationManager: NotificationManaging {
+        DIContainer.shared.resolve()
+    }
+    #endif
+    
     init(container: NSPersistentContainer = NSPersistentContainer(name: "Symbiot")) {
         self.container = container
         container.loadPersistentStores { _, error in
@@ -80,6 +86,7 @@ final class CoreDataManager: DataManaging {
         #if os(iOS)
         let isSleeping = StatDecayCalculator.isSleeping()
         let previousEnergy = state.currentEnergy
+        let previousHunger = state.currentHunger
         
         // Apply decay to hunger, hygiene, and happiness
         let decayed = StatDecayCalculator.calculateDecayedStats(
@@ -93,6 +100,9 @@ final class CoreDataManager: DataManaging {
         state.currentHunger = decayed.hunger
         state.currentCleanliness = decayed.hygiene
         state.currentHappiness = decayed.happiness
+        
+        // Check hunger thresholds for notifications
+        checkHungerNotifications(currentHunger: decayed.hunger, previousHunger: previousHunger)
         
         // Energy based on circadian rhythm
         let newEnergy = StatDecayCalculator.calculateEnergyFromTime()
@@ -124,6 +134,7 @@ final class CoreDataManager: DataManaging {
         guard let state = symbiot.state else { return }
         
         let happinessChanged = happiness != nil && state.currentHappiness != happiness
+        let previousHunger = hunger != nil ? state.currentHunger : nil
         
         if let hunger = hunger {
             state.currentHunger = min(100.0, max(0.0, hunger))
@@ -138,10 +149,12 @@ final class CoreDataManager: DataManaging {
             state.currentCleanliness = min(100.0, max(0.0, cleanliness))
         }
         
-        state.lastStatsUpdateAt = Date()
-        save()
-        
         #if os(iOS)
+        // Check hunger thresholds for notifications
+        if let newHunger = hunger {
+            checkHungerNotifications(currentHunger: newHunger, previousHunger: previousHunger)
+        }
+        
         if happinessChanged || ColorSchemeManager.shared.currentScheme == .mood {
             ColorSchemeManager.shared.updateSymbiotColor(
                 symbiot: symbiot,
@@ -150,6 +163,9 @@ final class CoreDataManager: DataManaging {
             )
         }
         #endif
+        
+        state.lastStatsUpdateAt = Date()
+        save()
     }
     
     // MARK: - Appearance & Environment
@@ -232,6 +248,15 @@ final class CoreDataManager: DataManaging {
     }
     
     // MARK: - Private Helpers
+    
+    #if os(iOS)
+    private func checkHungerNotifications(currentHunger: Double, previousHunger: Double?) {
+        notificationManager.scheduleHungerNotification(
+            for: currentHunger,
+            previousHunger: previousHunger
+        )
+    }
+    #endif
     
     private func save() {
         if context.hasChanges {
