@@ -56,10 +56,7 @@ struct ARViewView: View {
                                 Button("+Hunger") {
                                     increaseStat(.hunger, amount: 50)
                                 }
-                                Button("+Energy") {
-                                    increaseStat(.energy, amount: 50)
-                                }
-                                Button("+Happiness") {
+                                Button("Play") {
                                     increaseStat(.happiness, amount: 50)
                                 }
                                 Button("+Clean") {
