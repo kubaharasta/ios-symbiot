@@ -9,66 +9,96 @@ import SwiftUI
 
 struct MainScreenView: View {
     let onSettingsTap: () -> Void
+    @Injected private var dataManager: DataManaging
     @State private var isShowingHelp: Bool = false
+    @State private var symbiot: SymbiotEntity?
     
     var body: some View {
         NavigationStack {
             ZStack {
                 Colors.background.ignoresSafeArea()
                 
-                VStack(spacing: 20) {
-                    ZStack(alignment: .topTrailing) {
-                        RoundedRectangle(cornerRadius: 18)
-                            .fill(Colors.background)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .fill(.ultraThinMaterial)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 18)
-                                    .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
-                            )
-                            .shadow(color: Colors.primary.opacity(0.4), radius: 10, x: 0, y: 5)
-                        
-                        // 3D Symbiot bez AR kamery
-                        NonARCreatureView()
-                            .clipShape(RoundedRectangle(cornerRadius: 18))
-                            .padding(.zero)
-                        
-                        // Info button
-                        Button {
-                            withAnimation(.easeOut(duration: 0.2)) {
-                                isShowingHelp = true
-                            }
-                        } label: {
-                            Image(systemName: "info")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Colors.Contrast.gray200)
-                                .padding(10)
-                                .background(.ultraThinMaterial)
-                                .clipShape(Circle())
+                ScrollView {
+                    VStack(spacing: 20) {
+                        ZStack(alignment: .topTrailing) {
+                            RoundedRectangle(cornerRadius: 18)
+                                .fill(Colors.background)
                                 .overlay(
-                                    Circle()
-                                        .stroke(Colors.primary.opacity(0.4), lineWidth: 1)
+                                    RoundedRectangle(cornerRadius: 18)
+                                        .fill(.ultraThinMaterial)
                                 )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 18)
+                                        .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
+                                )
+                                .shadow(color: Colors.primary.opacity(0.4), radius: 10, x: 0, y: 5)
+                            
+                            // 3D Symbiot bez AR kamery
+                            NonARCreatureView()
+                                .clipShape(RoundedRectangle(cornerRadius: 18))
+                                .padding(.zero)
+                            
+                            // Info button
+                            Button {
+                                withAnimation(.easeOut(duration: 0.2)) {
+                                    isShowingHelp = true
+                                }
+                            } label: {
+                                Image(systemName: "info")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(Colors.Contrast.gray200)
+                                    .padding(10)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Circle())
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Colors.primary.opacity(0.4), lineWidth: 1)
+                                    )
+                            }
+                            .padding(12)
                         }
-                        .padding(12)
+                        .frame(height: 420)
+                        .padding(.horizontal)
+                        .padding(.top)
+                        
+                        /*Button("Play") {
+                            /* TODO: */
+                        }
+                        .padding(.horizontal)
+                        .buttonStyle(.primary)
+                         */
+                        SymbiotCard {
+                            if let state = symbiot?.state {
+                                VStack(spacing: 15) {
+                                    ProgressBar(
+                                        value: state.currentHunger / 100.0,
+                                        color: Colors.Stats.hunger,
+                                        icon: "fork.knife"
+                                    )
+                                    ProgressBar(
+                                        value: state.currentEnergy / 100.0,
+                                        color: Colors.Stats.energy,
+                                        icon: "bolt.fill"
+                                    )
+                                    ProgressBar(
+                                        value: state.currentHappiness / 100.0,
+                                        color: Colors.Stats.happiness,
+                                        icon: "heart.fill"
+                                    )
+                                    ProgressBar(
+                                        value: state.currentCleanliness / 100.0,
+                                        color: Colors.Stats.cleanliness,
+                                        icon: "drop.fill"
+                                    )
+                                }
+                            } else {
+                                Text("Loading stats...")
+                                    .foregroundColor(Colors.Contrast.gray500)
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.bottom, 100)
                     }
-                    .frame(height: 420)
-                    .padding(.horizontal)
-                    .padding(.top)
-                    
-                    Button("Play") {
-                        /* TODO: */
-                    }
-                    .padding(.horizontal)
-                    .buttonStyle(.primary)
-                    
-                    SymbiotCard {
-                        Text("Overview stats will go here")
-                    }
-                    
-                    Spacer()
                 }
                 
                 if isShowingHelp {
@@ -84,7 +114,14 @@ struct MainScreenView: View {
                     }
                 }
             }
+            .onAppear {
+                loadSymbiot()
+            }
         }
+    }
+    
+    private func loadSymbiot() {
+        symbiot = dataManager.fetchSymbiot()
     }
 }
 
