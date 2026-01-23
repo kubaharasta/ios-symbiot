@@ -46,6 +46,7 @@ struct SymbiotApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
+                .environment(SymbiotViewModel(dataManager: dataManager))
         }
     }
 }

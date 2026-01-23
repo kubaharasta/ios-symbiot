@@ -1,0 +1,202 @@
+//
+//  SymbiotViewModel.swift
+//  Symbiot
+//
+//  Created by Auto on 23.01.2026.
+//
+
+import Foundation
+import SwiftUI
+import Combine
+
+@MainActor
+@Observable
+class SymbiotViewModel {
+    // Transient display values (updated in real-time)
+    var displayHunger: Double = 50.0
+    var displayEnergy: Double = 50.0
+    var displayHappiness: Double = 50.0
+    var displayCleanliness: Double = 50.0
+    
+    // Reference to CoreData entity
+    private var symbiotEntity: SymbiotEntity?
+    
+    // Data manager
+    private let dataManager: DataManaging
+    
+    #if os(iOS)
+    // Notification manager
+    private var notificationManager: NotificationManaging {
+        DIContainer.shared.resolve()
+    }
+    #endif
+    
+    // Timer for heartbeat
+    private var timer: Timer?
+    private let heartbeatInterval: TimeInterval = 5.0 // Update every 5 seconds
+    
+    // Track previous hunger for notification threshold detection
+    private var previousHunger: Double?
+    
+    // Decay rates per tick (5 seconds)
+    // Hunger: 5% per hour = 0.05 / 720 ticks per hour = 0.000069 per tick
+    private let hungerDropPerTick: Double = 0.05 / 720.0
+    private let hungerDropPerTickSleep: Double = 0.025 / 720.0 // Slower when sleeping
+    // Hygiene: 2% per hour = 0.02 / 720 = 0.000028 per tick
+    private let hygieneDropPerTick: Double = 0.02 / 720.0
+    // Happiness: 1% per hour (slow) or 10% per hour (fast when hungry)
+    private let happinessDropSlowPerTick: Double = 0.01 / 720.0
+    private let happinessDropFastPerTick: Double = 0.10 / 720.0
+    
+    // Last update timestamp for catch-up
+    private var lastTickDate: Date?
+    
+    init(dataManager: DataManaging) {
+        self.dataManager = dataManager
+        loadFromDatabase()
+    }
+    
+    func startHeartbeat() {
+        stopHeartbeat()
+        
+        timer = Timer.scheduledTimer(withTimeInterval: heartbeatInterval, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.tick()
+            }
+        }
+        
+        // Ensure timer runs in common mode (works during scrolling/interaction)
+        if let timer = timer {
+            RunLoop.current.add(timer, forMode: .common)
+        }
+    }
+    
+    func stopHeartbeat() {
+        timer?.invalidate()
+        timer = nil
+    }
+    
+    func loadFromDatabase() {
+        guard let symbiot = dataManager.fetchSymbiot(),
+              let state = symbiot.state else {
+            return
+        }
+        
+        symbiotEntity = symbiot
+        
+        // Load values with catch-up decay already applied by fetchSymbiot
+        displayHunger = state.currentHunger
+        displayEnergy = state.currentEnergy
+        displayHappiness = state.currentHappiness
+        displayCleanliness = state.currentCleanliness
+        
+        previousHunger = displayHunger
+        lastTickDate = state.lastStatsUpdateAt ?? Date()
+    }
+    
+    func tick() {
+        guard let lastUpdate = lastTickDate else {
+            lastTickDate = Date()
+            return
+        }
+        
+        let isSleeping = StatDecayCalculator.isSleeping()
+        
+        // Calculate time since last tick (should be ~5 seconds, but handle edge cases)
+        let timeSinceLastTick = Date().timeIntervalSince(lastUpdate)
+        let ticksPassed = max(1.0, timeSinceLastTick / heartbeatInterval)
+        
+        // Update hunger (slower when sleeping)
+        let oldHunger = displayHunger
+        let hungerRate = isSleeping ? hungerDropPerTickSleep : hungerDropPerTick
+        displayHunger = max(0.0, min(100.0, displayHunger - (hungerRate * 100.0 * ticksPassed)))
+        
+        // Check hunger thresholds for notifications
+        #if os(iOS)
+        notificationManager.scheduleHungerNotification(
+            for: displayHunger,
+            previousHunger: previousHunger
+        )
+        #endif
+        previousHunger = oldHunger
+        
+        // Update hygiene
+        displayCleanliness = max(0.0, min(100.0, displayCleanliness - (hygieneDropPerTick * 100.0 * ticksPassed)))
+        
+        // Update happiness (fast if hungry, slow otherwise)
+        let happinessRate = displayHunger < 30.0 ? happinessDropFastPerTick : happinessDropSlowPerTick
+        displayHappiness = max(0.0, min(100.0, displayHappiness - (happinessRate * 100.0 * ticksPassed)))
+        
+        // Update energy based on circadian rhythm
+        displayEnergy = StatDecayCalculator.calculateEnergyFromTime()
+        
+        // Update last tick date
+        lastTickDate = Date()
+        
+        // Update color if mood-based scheme is active
+        #if os(iOS)
+        if ColorSchemeManager.shared.currentScheme == .mood {
+            updateColorFromHappiness()
+        }
+        #endif
+    }
+    
+    func saveToDatabase() {
+        guard let symbiot = symbiotEntity,
+              let state = symbiot.state else {
+            return
+        }
+        
+        // Transfer display values to CoreData
+        state.currentHunger = displayHunger
+        state.currentEnergy = displayEnergy
+        state.currentHappiness = displayHappiness
+        state.currentCleanliness = displayCleanliness
+        state.lastStatsUpdateAt = lastTickDate ?? Date()
+        
+        // Save to disk
+        dataManager.saveSymbiot(symbiot)
+        
+        // Update color in database
+        #if os(iOS)
+        ColorSchemeManager.shared.updateSymbiotColor(
+            symbiot: symbiot,
+            dataManager: dataManager,
+            animated: false
+        )
+        #endif
+    }
+    
+    func updateStat(_ stat: StatType, amount: Double) {
+        switch stat {
+        case .hunger:
+            displayHunger = max(0.0, min(100.0, displayHunger + amount))
+        case .energy:
+            displayEnergy = max(0.0, min(100.0, displayEnergy + amount))
+        case .happiness:
+            displayHappiness = max(0.0, min(100.0, displayHappiness + amount))
+        case .cleanliness:
+            displayCleanliness = max(0.0, min(100.0, displayCleanliness + amount))
+        }
+        
+        // Immediately save stat changes
+        saveToDatabase()
+        loadFromDatabase() // Reload to sync with CoreData
+    }
+    
+    #if os(iOS)
+    private func updateColorFromHappiness() {
+        guard let symbiot = symbiotEntity else { return }
+        
+        ColorSchemeManager.shared.updateSymbiotColor(
+            symbiot: symbiot,
+            dataManager: dataManager,
+            animated: true
+        )
+    }
+    #endif
+    
+    enum StatType {
+        case hunger, energy, happiness, cleanliness
+    }
+}

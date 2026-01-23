@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(SymbiotViewModel.self) private var symbiotViewModel
+    @Environment(\.scenePhase) private var scenePhase
     
     @State private var showSettings = false
     
@@ -49,7 +51,15 @@ struct ContentView: View {
                     }
             }
         }
-        
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .background || newPhase == .inactive {
+                symbiotViewModel.saveToDatabase()
+                symbiotViewModel.stopHeartbeat()
+            } else if newPhase == .active {
+                symbiotViewModel.loadFromDatabase()
+                symbiotViewModel.startHeartbeat()
+            }
+        }
     }
 }
 

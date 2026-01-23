@@ -9,6 +9,7 @@ import SwiftUI
 
 struct MainScreenView: View {
     let onSettingsTap: () -> Void
+    @Environment(SymbiotViewModel.self) private var viewModel
     @Injected private var dataManager: DataManaging
     @State private var isShowingHelp: Bool = false
     @State private var symbiot: SymbiotEntity?
@@ -80,32 +81,27 @@ struct MainScreenView: View {
                         .buttonStyle(.primary)
                          */
                         SymbiotCard {
-                            if let state = symbiot?.state {
-                                VStack(spacing: 15) {
-                                    ProgressBar(
-                                        value: state.currentHunger / 100.0,
-                                        color: Colors.Stats.hunger,
-                                        icon: "fork.knife"
-                                    )
-                                    ProgressBar(
-                                        value: state.currentEnergy / 100.0,
-                                        color: Colors.Stats.energy,
-                                        icon: "bolt.fill"
-                                    )
-                                    ProgressBar(
-                                        value: state.currentHappiness / 100.0,
-                                        color: Colors.Stats.happiness,
-                                        icon: "heart.fill"
-                                    )
-                                    ProgressBar(
-                                        value: state.currentCleanliness / 100.0,
-                                        color: Colors.Stats.cleanliness,
-                                        icon: "drop.fill"
-                                    )
-                                }
-                            } else {
-                                Text("Loading stats...")
-                                    .foregroundColor(Colors.Contrast.gray500)
+                            VStack(spacing: 15) {
+                                ProgressBar(
+                                    value: viewModel.displayHunger / 100.0,
+                                    color: Colors.Stats.hunger,
+                                    icon: "fork.knife"
+                                )
+                                ProgressBar(
+                                    value: viewModel.displayEnergy / 100.0,
+                                    color: Colors.Stats.energy,
+                                    icon: "bolt.fill"
+                                )
+                                ProgressBar(
+                                    value: viewModel.displayHappiness / 100.0,
+                                    color: Colors.Stats.happiness,
+                                    icon: "heart.fill"
+                                )
+                                ProgressBar(
+                                    value: viewModel.displayCleanliness / 100.0,
+                                    color: Colors.Stats.cleanliness,
+                                    icon: "drop.fill"
+                                )
                             }
                         }
                         .padding(.horizontal)
@@ -128,12 +124,18 @@ struct MainScreenView: View {
             }
             .onAppear {
                 loadSymbiot()
+                viewModel.startHeartbeat()
+            }
+            .onDisappear {
+                viewModel.stopHeartbeat()
+                viewModel.saveToDatabase()
             }
         }
     }
     
     private func loadSymbiot() {
         symbiot = dataManager.fetchSymbiot()
+        viewModel.loadFromDatabase()
     }
 }
 

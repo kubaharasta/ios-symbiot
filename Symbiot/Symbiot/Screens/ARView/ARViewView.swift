@@ -11,7 +11,8 @@ import CoreData
 struct ARViewView: View {
     let onSettingsTap: () -> Void
     
-    @StateObject private var viewModel = ARViewModel()
+    @StateObject private var arViewModel = ARViewModel()
+    @Environment(SymbiotViewModel.self) private var symbiotViewModel
     @Injected private var dataManager: DataManaging
     @State private var symbiot: SymbiotEntity?
     @State private var refreshID = UUID()
@@ -24,7 +25,7 @@ struct ARViewView: View {
             VStack {
                 //TADY ODKAZ NA ARVIEWCONTAINER
                 ZStack {
-                    ARViewContainer(viewModel: viewModel)
+                    ARViewContainer(viewModel: arViewModel)
                         .id("\(arRestartToken)-\(refreshID)")
                         .ignoresSafeArea()
 
@@ -36,13 +37,13 @@ struct ARViewView: View {
                             // Animation buttons
                             HStack(spacing: 12) {
                                 Button("Wave") {
-                                    viewModel.creature?.waveRightHand()
+                                    arViewModel.creature?.waveRightHand()
                                 }
                                 Button("Jump") {
-                                    viewModel.creature?.playJumpAnimation()
+                                    arViewModel.creature?.playJumpAnimation()
                                 }
                                 Button("Reset") {
-                                    viewModel.creature = nil
+                                    arViewModel.creature = nil
                                     arRestartToken = UUID()
                                 }
                             }
@@ -81,73 +82,23 @@ struct ARViewView: View {
             }
             .onAppear {
                 loadSymbiot()
+                symbiotViewModel.startHeartbeat()
+            }
+            .onDisappear {
+                symbiotViewModel.stopHeartbeat()
+                symbiotViewModel.saveToDatabase()
             }
         }
     }
     
     private func loadSymbiot() {
         symbiot = dataManager.fetchSymbiot()
+        symbiotViewModel.loadFromDatabase()
     }
     
-    private func increaseStat(_ stat: StatType, amount: Double) {
-        guard let currentSymbiot = symbiot else { return }
-        
-        guard let state = currentSymbiot.state else { return }
-        
-        let newValue: Double
-        switch stat {
-        case .hunger:
-            newValue = min(100.0, state.currentHunger + amount)
-            dataManager.updateSymbiotStats(
-                currentSymbiot,
-                hunger: newValue,
-                energy: nil,
-                happiness: nil,
-                cleanliness: nil
-            )
-        case .energy:
-            newValue = min(100.0, state.currentEnergy + amount)
-            dataManager.updateSymbiotStats(
-                currentSymbiot,
-                hunger: nil,
-                energy: newValue,
-                happiness: nil,
-                cleanliness: nil
-            )
-        case .happiness:
-            newValue = min(100.0, state.currentHappiness + amount)
-            dataManager.updateSymbiotStats(
-                currentSymbiot,
-                hunger: nil,
-                energy: nil,
-                happiness: newValue,
-                cleanliness: nil
-            )
-        case .cleanliness:
-            newValue = min(100.0, state.currentCleanliness + amount)
-            dataManager.updateSymbiotStats(
-                currentSymbiot,
-                hunger: nil,
-                energy: nil,
-                happiness: nil,
-                cleanliness: newValue
-            )
-        }
-        
-        // Refresh the object in context
-        dataManager.context.refresh(currentSymbiot, mergeChanges: true)
-        if let state = currentSymbiot.state {
-            dataManager.context.refresh(state, mergeChanges: true)
-        }
-        dataManager.context.processPendingChanges()
-        
-        // Force view refresh by updating refreshID and reloading symbiot
-        refreshID = UUID()
-        symbiot = dataManager.fetchSymbiot()
-    }
-    
-    private enum StatType {
-        case hunger, energy, happiness, cleanliness
+    private func increaseStat(_ stat: SymbiotViewModel.StatType, amount: Double) {
+        symbiotViewModel.updateStat(stat, amount: amount)
+        refreshID = UUID() // Trigger AR view color update
     }
 }
 
