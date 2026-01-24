@@ -132,6 +132,7 @@ class SymbiotViewModel {
         
         // Update last tick date
         lastTickDate = Date()
+        forceRefresh()
         
         // Update color if mood-based scheme is active
         #if os(iOS)
@@ -182,6 +183,13 @@ class SymbiotViewModel {
         // Immediately save stat changes
         saveToDatabase()
         loadFromDatabase() // Reload to sync with CoreData
+        forceRefresh()
+    }
+    
+    var refreshToken = UUID()
+
+    func forceRefresh() {
+        refreshToken = UUID()
     }
     
     #if os(iOS)
@@ -195,6 +203,7 @@ class SymbiotViewModel {
         )
     }
     #endif
+    
     
     enum StatType {
         case hunger, energy, happiness, cleanliness

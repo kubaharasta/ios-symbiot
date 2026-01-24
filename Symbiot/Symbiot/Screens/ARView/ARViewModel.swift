@@ -19,6 +19,9 @@ final class ARViewModel: ObservableObject {
     
     weak var arView: ARView?
     
+    var onWashStroke: (() -> Void)?
+    //var onWashCompleted: (() -> Void)?
+    
     init() {
         self.objectWillChange = ObjectWillChangePublisher()
     }
@@ -92,7 +95,61 @@ final class ARViewModel: ObservableObject {
         }
     }
     
+    func spawnWaterBurst(intensity: Int = 6) {
+         guard let arView,
+               let anchor = creatureAnchor
+         else { return }
+
+         // spawn u tvora (world space)
+         let base = anchor.position(relativeTo: nil) + SIMD3<Float>(0, 0.10, 0) // cca “tělo/hlava”
+
+         for _ in 0..<intensity {
+             let drop = ModelEntity(
+                 mesh: .generateSphere(radius: 0.006),
+                 materials: [SimpleMaterial(color: .systemBlue, roughness: 0.2, isMetallic: false)]
+             )
+
+             // trochu rozptyl kolem
+             drop.position = [
+                 Float.random(in: -0.03...0.03),
+                 Float.random(in: -0.02...0.04),
+                 Float.random(in: -0.03...0.03)
+             ]
+
+             let dropAnchor = AnchorEntity(world: base)
+             dropAnchor.addChild(drop)
+             arView.scene.addAnchor(dropAnchor)
+
+             // krátký “výstřik” + zmizení
+             var t = drop.transform
+             t.translation += SIMD3<Float>(
+                 Float.random(in: -0.02...0.02),
+                 Float.random(in: 0.06...0.12),
+                 Float.random(in: -0.02...0.02)
+             )
+             drop.move(to: t, relativeTo: drop.parent, duration: 0.25, timingFunction: .easeOut)
+
+             // fade out (jednoduše zmenšením)
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                 var t2 = drop.transform
+                 t2.scale = SIMD3<Float>(repeating: 0.01)
+                 drop.move(to: t2, relativeTo: drop.parent, duration: 0.18, timingFunction: .easeIn)
+             }
+
+             // cleanup
+             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                 dropAnchor.removeFromParent()
+             }
+         }
+     }
+ }
+    
+extension ARViewModel {
+    func registerWashStroke() {
+        onWashStroke?()
+    }
 }
+
 
 
 

@@ -42,6 +42,10 @@ struct ARViewContainer: UIViewRepresentable {
                 arView.addGestureRecognizer(tap)
                 context.coordinator.arView = arView
         
+        let pan = UIPanGestureRecognizer(target: context.coordinator,
+                                         action: #selector(Coordinator.handlePan(_:)))
+        pan.maximumNumberOfTouches = 1
+        arView.addGestureRecognizer(pan)
 
         
         // Set symbiot color if available
@@ -81,6 +85,8 @@ struct ARViewContainer: UIViewRepresentable {
         weak var arView: ARView?
         
         private var pickupTimer: Timer?
+        
+        private var lastSpawnTime: CFTimeInterval = 0
 
         init(_ parent: ARViewContainer) {
             self.parent = parent
@@ -120,6 +126,33 @@ struct ARViewContainer: UIViewRepresentable {
             let targetWorldPos = pos + SIMD3<Float>(0, 0.0, 0)
 
             moveCreatureSmoothly(toWorldPosition: targetWorldPos)
+        }
+        
+        @objc func handlePan(_ sender: UIPanGestureRecognizer) {
+            guard let arView else { return }
+
+            // throttling: ne každou mikro-změnu, ať to nelaguje
+            let now = CACurrentMediaTime()
+            let dt = now - lastSpawnTime
+            
+            
+
+
+            switch sender.state {
+            case .began, .changed:
+                // 30 Hz cca
+                if dt > (1.0 / 30.0) {
+                    lastSpawnTime = now
+
+                    // teď neřešíme "jestli uživatel swipuje po tvorovi"
+                    // jen spawn vody při swipe
+                    parent.viewModel.registerWashStroke()
+                    parent.viewModel.spawnWaterBurst(intensity: 4)
+                }
+
+            default:
+                break
+            }
         }
 
         private func moveCreatureSmoothly(toWorldPosition worldPos: SIMD3<Float>) {

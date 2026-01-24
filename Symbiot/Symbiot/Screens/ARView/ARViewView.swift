@@ -18,6 +18,11 @@ struct ARViewView: View {
     @State private var refreshID = UUID()
     
     @State private var arRestartToken = UUID()
+    
+    @State private var symbiotStatsRefreshID = UUID()
+    
+    @State private var addedFood = 0
+    @State private var addedClean = 0
 
     
     var body: some View {
@@ -30,6 +35,34 @@ struct ARViewView: View {
                         .ignoresSafeArea()
 
                     VStack {
+                        SymbiotCard {
+                            HStack(spacing: 5) {
+                                ProgressBarVertical(
+                                    value: symbiotViewModel.displayHunger / 100.0 + Double(addedFood)/100,
+                                    color: Colors.Stats.hunger,
+                                    icon: "fork.knife"
+                                )
+                                ProgressBarVertical(
+                                    value: symbiotViewModel.displayEnergy / 100.0,
+                                    color: Colors.Stats.energy,
+                                    icon: "bolt.fill"
+                                )
+                                ProgressBarVertical(
+                                    value: symbiotViewModel.displayHappiness / 100.0,
+                                    color: Colors.Stats.happiness,
+                                    icon: "heart.fill"
+                                )
+                                ProgressBarVertical(
+                                    value: symbiotViewModel.displayCleanliness / 100.0 + Double(addedClean) / 100,
+                                    color: Colors.Stats.cleanliness,
+                                    icon: "drop.fill"
+                                )
+                            }
+                        }
+                        .id(symbiotViewModel.refreshToken)
+                        .padding(.horizontal)
+                        .padding(.bottom, 100)
+                        
                         Spacer()
                         VStack(spacing: 12) {
                             Text("Debug")
@@ -62,8 +95,8 @@ struct ARViewView: View {
                                 Button("Play") {
                                     increaseStat(.happiness, amount: 50)
                                 }
-                                Button("+Clean") {
-                                    increaseStat(.cleanliness, amount: 50)
+                                Button("-Clean") {
+                                    increaseStat(.cleanliness, amount: -50)
                                 }
                             }
                         }
@@ -89,12 +122,24 @@ struct ARViewView: View {
                 // ✅ propojení AR → staty
                 arViewModel.onApplePicked = {
                     increaseStatNoRefresh(.hunger, amount: 15)
+                    addedFood += 15
                 }
+                
+                arViewModel.onWashStroke = {
+                        increaseStatNoRefresh(.cleanliness, amount: 1)
+                    
+                        addedClean += 1
+                    
+                    }
+                
             }
             .onDisappear {
                 symbiotViewModel.stopHeartbeat()
                 symbiotViewModel.saveToDatabase()
+                addedFood = 0
+                addedClean = 0
             }
+            
         }
     }
     
