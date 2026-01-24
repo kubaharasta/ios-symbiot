@@ -51,7 +51,7 @@ final class NotificationManager: NotificationManaging {
                 identifier: NotificationIdentifier.hungerWarning,
                 title: "I'm getting peckish...",
                 body: "Your Symbiot needs food soon!",
-                delay: 0
+                delay: 1.0
             )
         }
         
@@ -61,18 +61,21 @@ final class NotificationManager: NotificationManaging {
                 identifier: NotificationIdentifier.hungerCritical,
                 title: "I'm starving!",
                 body: "Your Symbiot desperately needs food!",
-                delay: 0
+                delay: 1.0
             )
         }
     }
     
     private func scheduleNotification(identifier: String, title: String, body: String, delay: TimeInterval) {
+        // Ensure delay is at least 1 second (UNTimeIntervalNotificationTrigger requires > 0)
+        let safeDelay = max(1.0, delay)
+        
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
         
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: safeDelay, repeats: false)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         
         center.add(request) { error in

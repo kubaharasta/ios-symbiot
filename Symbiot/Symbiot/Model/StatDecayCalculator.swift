@@ -33,10 +33,29 @@ struct StatDecayCalculator {
         let hygieneLoss = timePassed * hygieneDecayPerSecond
         let newHygiene = max(0.0, min(100.0, currentHygiene - (hygieneLoss * 100.0)))
         
-        // Happiness decay: fast if hunger < 30%, slow otherwise
-        let happinessDecayRate = currentHunger < 30.0 ? happinessDecayFastPerSecond : happinessDecaySlowPerSecond
-        let happinessLoss = timePassed * happinessDecayRate
-        let newHappiness = max(0.0, min(100.0, currentHappiness - (happinessLoss * 100.0)))
+        // Happiness decay: calculate in phases if hunger crosses 30% threshold
+        let newHappiness: Double
+        if currentHunger >= 30.0 && newHunger < 30.0 {
+            // Hunger crosses threshold during this period
+            // Calculate time until hunger hits 30%
+            let hungerDropToThreshold = currentHunger - 30.0
+            let timeToThreshold = hungerDropToThreshold / (hungerDecayRate * 100.0)
+            
+            // Apply slow decay until threshold
+            let slowDecayTime = min(timeToThreshold, timePassed)
+            let slowHappinessLoss = slowDecayTime * happinessDecaySlowPerSecond
+            let happinessAfterSlow = max(0.0, min(100.0, currentHappiness - (slowHappinessLoss * 100.0)))
+            
+            // Apply fast decay after threshold
+            let fastDecayTime = max(0.0, timePassed - timeToThreshold)
+            let fastHappinessLoss = fastDecayTime * happinessDecayFastPerSecond
+            newHappiness = max(0.0, min(100.0, happinessAfterSlow - (fastHappinessLoss * 100.0)))
+        } else {
+            // Hunger stays on one side of threshold
+            let happinessDecayRate = newHunger < 30.0 ? happinessDecayFastPerSecond : happinessDecaySlowPerSecond
+            let happinessLoss = timePassed * happinessDecayRate
+            newHappiness = max(0.0, min(100.0, currentHappiness - (happinessLoss * 100.0)))
+        }
         
         return (newHunger, newHygiene, newHappiness)
     }
