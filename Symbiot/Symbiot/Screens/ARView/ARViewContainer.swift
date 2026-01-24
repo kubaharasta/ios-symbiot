@@ -20,6 +20,8 @@ struct ARViewContainer: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
+        
+        viewModel.arView = arView
 
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
@@ -39,6 +41,8 @@ struct ARViewContainer: UIViewRepresentable {
                                                  action: #selector(Coordinator.handleTap(_:)))
                 arView.addGestureRecognizer(tap)
                 context.coordinator.arView = arView
+        
+
         
         // Set symbiot color if available
         if let symbiot = dataManager.fetchSymbiot(),
@@ -75,9 +79,24 @@ struct ARViewContainer: UIViewRepresentable {
     final class Coordinator: NSObject {
         var parent: ARViewContainer
         weak var arView: ARView?
+        
+        private var pickupTimer: Timer?
 
         init(_ parent: ARViewContainer) {
             self.parent = parent
+        }
+        
+        private func startPickupChecks(duration: TimeInterval) {
+            pickupTimer?.invalidate()
+
+            pickupTimer = Timer.scheduledTimer(withTimeInterval: 1.0/30.0, repeats: true) { [weak self] _ in
+                self?.parent.viewModel.checkApplePickup(threshold: 0.06)
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
+                self?.pickupTimer?.invalidate()
+                self?.pickupTimer = nil
+            }
         }
 
         @objc func handleTap(_ sender: UITapGestureRecognizer) {
@@ -125,6 +144,8 @@ struct ARViewContainer: UIViewRepresentable {
 
                 creature.pauseIdleAnimation()
                 anchor.move(to: t, relativeTo: nil, duration: 0.35, timingFunction: .easeInOut)
+                startPickupChecks(duration: 0.40)
+
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) { creature.resumeIdleAnimation() }
                 return
             }
@@ -143,22 +164,14 @@ struct ARViewContainer: UIViewRepresentable {
             creature.startWalk(stepRate: 3.0, stride: 0.018)
 
             anchor.move(to: targetT, relativeTo: nil, duration: 0.80, timingFunction: .easeInOut)
+            startPickupChecks(duration: 0.85)
+
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
                 creature.stopWalk()
                 creature.resumeIdleAnimation()
             }
 
-
-            // ✅ plynulý přesun + otočení v jednom
-            anchor.move(to: targetT,
-                        relativeTo: nil,
-                        duration: 0.35,
-                        timingFunction: .easeInOut)
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
-                creature.resumeIdleAnimation()
-            }
         }
     }
 }

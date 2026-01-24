@@ -54,8 +54,10 @@ struct ARViewView: View {
                             Text("Stats")
                                 .font(.caption)
                             HStack(spacing: 12) {
-                                Button("+Hunger") {
-                                    increaseStat(.hunger, amount: 50)
+                                Button("Feed") {
+                                    arViewModel.clearApples()
+                                    arViewModel.spawnApples()
+                                    
                                 }
                                 Button("Play") {
                                     increaseStat(.happiness, amount: 50)
@@ -83,6 +85,11 @@ struct ARViewView: View {
             .onAppear {
                 loadSymbiot()
                 symbiotViewModel.startHeartbeat()
+
+                // ✅ propojení AR → staty
+                arViewModel.onApplePicked = {
+                    increaseStatNoRefresh(.hunger, amount: 15)
+                }
             }
             .onDisappear {
                 symbiotViewModel.stopHeartbeat()
@@ -99,6 +106,9 @@ struct ARViewView: View {
     private func increaseStat(_ stat: SymbiotViewModel.StatType, amount: Double) {
         symbiotViewModel.updateStat(stat, amount: amount)
         refreshID = UUID() // Trigger AR view color update
+    }
+    private func increaseStatNoRefresh(_ stat: SymbiotViewModel.StatType, amount: Double) {
+        symbiotViewModel.updateStat(stat, amount: amount)
     }
 }
 
