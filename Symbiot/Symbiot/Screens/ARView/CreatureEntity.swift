@@ -48,6 +48,12 @@ final class CreatureEntity: Entity {
 
     private var idlePaused: Bool = false  // NEW: flag pro pauzu idle
 
+    private var walkSubscription: Cancellable?
+    private var walkTime: Float = 0
+    private var isWalking: Bool = false
+
+    private var leftLegBaseTransform: Transform = .identity
+    private var rightLegBaseTransform: Transform = .identity
 
 
     required init() {
@@ -447,6 +453,8 @@ extension CreatureEntity {
         headBaseTransform = head.transform
         leftArmBaseTransform = leftArm.transform
         rightArmBaseTransform = rightArm.transform
+        leftLegBaseTransform = leftLeg.transform
+        rightLegBaseTransform = rightLeg.transform
 
         idleTime = 0
 
@@ -570,6 +578,93 @@ private func applyMaterialRecursively(_ material: Material, to entity: Entity, s
         applyMaterialRecursively(material, to: child, skippingNames: skippingNames)
     }
 }
+
+extension CreatureEntity {
+
+    func startWalk(stepRate: Float = 3.2, stride: Float = 0.018) {
+        // už běží? tak nic
+        guard walkSubscription == nil else { return }
+
+        isWalking = true
+        walkTime = 0
+
+        // uložit base transformy (kdyby se startovalo bez idle)
+        if leftLegBaseTransform == .identity { leftLegBaseTransform = leftLeg.transform }
+        if rightLegBaseTransform == .identity { rightLegBaseTransform = rightLeg.transform }
+
+        // počkej na scene
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in
+                self?.startWalk(stepRate: stepRate, stride: stride)
+            }
+            return
+        }
+
+        walkSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] ev in
+            guard let self else { return }
+
+            self.walkTime += Float(ev.deltaTime)
+            let t = self.walkTime
+
+            // kroková fáze 0..2π
+            let phase = t * stepRate * 2 * .pi
+
+            // nohy: střídavě (sin) + zvednutí (abs/cos)
+            let legSwing = sin(phase) * stride              // dopředu/dozadu
+            let lift = max(0, cos(phase)) * (stride * 0.9)  // zvednutí jen v "přední" části kroku
+
+            // tělo: jemný bob
+            let bob = abs(sin(phase)) * 0.006
+            var bodyT = self.bodyBaseTransform
+            bodyT.translation.y += bob
+            self.body.transform = bodyT
+
+            // levá noha
+            var lLeg = self.leftLegBaseTransform
+            lLeg.translation.z += legSwing
+            lLeg.translation.y += lift
+            lLeg.rotation = self.leftLegBaseTransform.rotation
+                * simd_quatf(angle: -legSwing * 6.0, axis: [1, 0, 0]) // lehký "kolenní" pohyb
+            self.leftLeg.transform = lLeg
+
+            // pravá noha (proti fázi)
+            var rLeg = self.rightLegBaseTransform
+            rLeg.translation.z += -legSwing
+            rLeg.translation.y += max(0, cos(phase + .pi)) * (stride * 0.9)
+            rLeg.rotation = self.rightLegBaseTransform.rotation
+                * simd_quatf(angle: legSwing * 6.0, axis: [1, 0, 0])
+            self.rightLeg.transform = rLeg
+
+            // ruce proti nohám (pokud zrovna nemáváš pravou)
+            let arm = sin(phase) * 0.35
+            var lArm = self.leftArmBaseTransform
+            lArm.rotation = self.leftArmBaseTransform.rotation
+                * simd_quatf(angle: -arm, axis: [1, 0, 0])
+            self.leftArm.transform = lArm
+
+            if !self.isWavingRight {
+                var rArm = self.rightArmBaseTransform
+                rArm.rotation = self.rightArmBaseTransform.rotation
+                    * simd_quatf(angle: arm, axis: [1, 0, 0])
+                self.rightArm.transform = rArm
+            }
+        }
+    }
+
+    func stopWalk() {
+        walkSubscription?.cancel()
+        walkSubscription = nil
+        isWalking = false
+
+        // návrat do base pozic (ať to nezůstane v půl kroku)
+        leftLeg.transform = leftLegBaseTransform
+        rightLeg.transform = rightLegBaseTransform
+        leftArm.transform = leftArmBaseTransform
+        if !isWavingRight { rightArm.transform = rightArmBaseTransform }
+        body.transform = bodyBaseTransform
+    }
+}
+
 
 
 

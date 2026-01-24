@@ -13,6 +13,10 @@ struct ARViewContainer: UIViewRepresentable {
 
     @ObservedObject var viewModel: ARViewModel
     @Injected private var dataManager: DataManaging
+    
+    func makeCoordinator() -> Coordinator {
+            Coordinator(self)
+        }
 
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
@@ -21,14 +25,20 @@ struct ARViewContainer: UIViewRepresentable {
         config.planeDetection = [.horizontal]
         arView.session.run(config)
 
-        let anchor = AnchorEntity(plane: .horizontal)
+        let anchor = AnchorEntity(world: .zero)
+
         let creature = CreatureEntity()
-        creature.position = [0, 0.1, 0]
+        creature.position = [0, 0.1, 0]   // lokální offset v rámci anchoru
         anchor.addChild(creature)
-        
         arView.scene.addAnchor(anchor)
 
         viewModel.creature = creature
+        viewModel.creatureAnchor = anchor
+        
+        let tap = UITapGestureRecognizer(target: context.coordinator,
+                                                 action: #selector(Coordinator.handleTap(_:)))
+                arView.addGestureRecognizer(tap)
+                context.coordinator.arView = arView
         
         // Set symbiot color if available
         if let symbiot = dataManager.fetchSymbiot(),
@@ -62,7 +72,97 @@ struct ARViewContainer: UIViewRepresentable {
             creature.setColor(color)
         }
     }
+    final class Coordinator: NSObject {
+        var parent: ARViewContainer
+        weak var arView: ARView?
+
+        init(_ parent: ARViewContainer) {
+            self.parent = parent
+        }
+
+        @objc func handleTap(_ sender: UITapGestureRecognizer) {
+            guard let arView = arView else { return }
+            let location = sender.location(in: arView)
+
+            // Raycast na existující plochy (z detekce)
+            let results = arView.raycast(from: location,
+                                         allowing: .existingPlaneGeometry,
+                                         alignment: .horizontal)
+
+            guard let first = results.first else { return }
+
+            // Z worldTransform si vezmeme pozici
+            let worldTransform = first.worldTransform
+            let pos = SIMD3<Float>(worldTransform.columns.3.x,
+                                   worldTransform.columns.3.y,
+                                   worldTransform.columns.3.z)
+
+            // Malý offset nahoru, ať není v podlaze
+            let targetWorldPos = pos + SIMD3<Float>(0, 0.0, 0)
+
+            moveCreatureSmoothly(toWorldPosition: targetWorldPos)
+        }
+
+        private func moveCreatureSmoothly(toWorldPosition worldPos: SIMD3<Float>) {
+            guard
+                let creature = parent.viewModel.creature,
+                let anchor = parent.viewModel.creatureAnchor
+            else { return }
+
+            // aktuální pozice anchoru ve world space
+            let current = anchor.position(relativeTo: nil)
+
+            // směr k cíli (ignoruj výšku -> otáčíme jen kolem Y)
+            var dir = worldPos - current
+            dir.y = 0
+
+            // když je cíl moc blízko, neotáčej (aby to necukalo)
+            let lenSq = simd_length_squared(dir)
+            if lenSq < 0.000001 {
+                // jen přesun bez rotace
+                var t = anchor.transform
+                t.translation = worldPos
+
+                creature.pauseIdleAnimation()
+                anchor.move(to: t, relativeTo: nil, duration: 0.35, timingFunction: .easeInOut)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) { creature.resumeIdleAnimation() }
+                return
+            }
+
+            dir = simd_normalize(dir)
+
+            // yaw: otočení kolem Y tak, aby +Z mířilo do směru dir
+            let yaw = atan2(dir.x, dir.z)
+            let rot = simd_quatf(angle: yaw, axis: [0, 1, 0])
+
+            var targetT = anchor.transform
+            targetT.translation = worldPos
+            targetT.rotation = rot
+
+            creature.pauseIdleAnimation()
+            creature.startWalk(stepRate: 3.0, stride: 0.018)
+
+            anchor.move(to: targetT, relativeTo: nil, duration: 0.80, timingFunction: .easeInOut)
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
+                creature.stopWalk()
+                creature.resumeIdleAnimation()
+            }
+
+
+            // ✅ plynulý přesun + otočení v jednom
+            anchor.move(to: targetT,
+                        relativeTo: nil,
+                        duration: 0.35,
+                        timingFunction: .easeInOut)
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
+                creature.resumeIdleAnimation()
+            }
+        }
+    }
 }
+
 
 
 

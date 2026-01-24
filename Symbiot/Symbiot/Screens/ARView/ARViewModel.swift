@@ -7,7 +7,10 @@
 
 import Foundation
 import Combine
+import RealityKit
 final class ARViewModel: ObservableObject {
+    
+    @Published var creatureAnchor: AnchorEntity?
     var objectWillChange: ObservableObjectPublisher //Pokud mi někdo vysvětlí co tohle dělá, budu rád XD
     
     init() {
