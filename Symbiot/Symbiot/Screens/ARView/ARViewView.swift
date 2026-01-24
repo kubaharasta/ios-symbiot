@@ -146,7 +146,7 @@ struct ARViewView: View {
                             
                                 Button("Wake") {
                                     arViewModel.creature?.wakeUp()
-                                    increaseStat(.energy, amount: 100)
+                                    increaseStat(.energy, amount: 1000)
                                     addedEnergy = 100
                                     
                                 }
