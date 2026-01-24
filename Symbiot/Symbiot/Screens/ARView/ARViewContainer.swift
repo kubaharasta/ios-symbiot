@@ -8,6 +8,7 @@
 import SwiftUI
 import ARKit
 import RealityKit
+import Combine
 
 struct ARViewContainer: UIViewRepresentable {
 
@@ -125,8 +126,115 @@ struct ARViewContainer: UIViewRepresentable {
             // Malý offset nahoru, ať není v podlaze
             let targetWorldPos = pos + SIMD3<Float>(0, 0.0, 0)
 
-            moveCreatureSmoothly(toWorldPosition: targetWorldPos)
+            switch parent.viewModel.mode {
+                case .walkToTap:
+                    moveCreatureSmoothly(toWorldPosition: targetWorldPos)
+
+                case .fetch:
+                    parent.viewModel.spawnBall(at: targetWorldPos)
+                    startFetchFlow()
+                }
         }
+        private var fetchSub: Cancellable?
+
+        private func startFetchUpdatesIfNeeded() {
+            guard fetchSub == nil, let arView = arView else { return }
+            fetchSub = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
+                self?.updateFetch()
+            }
+        }
+        private func startFetchFlow() {
+            startFetchUpdatesIfNeeded()
+
+            guard let ball = parent.viewModel.currentBall else { return }
+            parent.viewModel.beginFetchRunToBall()
+
+            moveCreatureSmoothly(toWorldPosition: ball.worldPos)
+        }
+        
+        private func updateFetch() {
+            guard let arView = arView,
+                  let creatureAnchor = parent.viewModel.creatureAnchor
+            else { return }
+
+            let creaturePos = creatureAnchor.position(relativeTo: nil)
+
+            let state = parent.viewModel.getFetchState()
+
+            if state == "runningToBall" {
+                guard let ball = parent.viewModel.currentBall else {
+                    parent.viewModel.endFetch()
+                    return
+                }
+
+                let d = simd_distance(creaturePos, ball.worldPos)
+                if d < 0.10 {
+                    // ✅ sebrat míček
+                    pickupBall(ball)
+                    parent.viewModel.beginFetchReturnToUser()
+
+                    // ✅ běž zpět k uživateli (kameře)
+                    if let frame = arView.session.currentFrame {
+                        let camT = frame.camera.transform
+                        let userPos = SIMD3<Float>(camT.columns.3.x, camT.columns.3.y, camT.columns.3.z)
+
+                        // cíl: kousek před kameru (aby to nebylo “v hlavě”)
+                        var target = userPos
+                        target.y = creaturePos.y
+                        target += SIMD3<Float>(0, 0, -0.4) // cca 40 cm před uživatele ve world space (MVP)
+
+                        moveCreatureSmoothly(toWorldPosition: target)
+                    }
+                }
+            }
+            else if state == "returningToUser" {
+                guard let frame = arView.session.currentFrame else { return }
+                let camT = frame.camera.transform
+                let userPos = SIMD3<Float>(camT.columns.3.x, camT.columns.3.y, camT.columns.3.z)
+
+                // dohnáno “k uživateli”
+                let d = simd_distance(creaturePos, userPos)
+                if d < 0.9 {
+                    dropBallNearCreature()
+                    parent.viewModel.onFetchCompleted?()
+                    parent.viewModel.endFetch()
+                }
+            }
+        }
+        private func pickupBall(_ ball: ARViewModel.Ball) {
+            ball.anchor.removeFromParent()
+
+            guard let creature = parent.viewModel.creature else { return }
+
+            ball.model.removeFromParent()
+            ball.model.position = [0.06, 0.10, 0.06]
+            creature.addChild(ball.model)
+
+            // ✅ jediný správný zápis stavu
+            parent.viewModel.pickUpBall(ball.model)
+        }
+        private func dropBallNearCreature() {
+            guard let arView = arView,
+                  let creatureAnchor = parent.viewModel.creatureAnchor,
+                  let ball = parent.viewModel.dropCarriedBall()
+            else { return }
+
+            let creaturePos = creatureAnchor.position(relativeTo: nil)
+            let dropPos = creaturePos + SIMD3<Float>(0.1, 0.03, 0.1)
+
+            let dropAnchor = AnchorEntity(world: dropPos)
+            dropAnchor.addChild(ball)
+            arView.scene.addAnchor(dropAnchor)
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                dropAnchor.removeFromParent()
+            }
+        }
+
+
+
+
+
         
         @objc func handlePan(_ sender: UIPanGestureRecognizer) {
             guard let arView else { return }

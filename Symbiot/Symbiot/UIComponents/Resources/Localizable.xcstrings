@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "-Bore" : {
+
+    },
     "-Clean" : {
 
     },
@@ -162,6 +165,9 @@
           }
         }
       }
+    },
+    "Fetch: %lld" : {
+
     },
     "Haptics" : {
       "localizations" : {
@@ -382,6 +388,9 @@
           }
         }
       }
+    },
+    "Toggle fetch mode" : {
+
     },
     "Version" : {
       "localizations" : {

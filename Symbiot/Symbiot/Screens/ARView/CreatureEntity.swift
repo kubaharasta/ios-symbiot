@@ -22,7 +22,7 @@ final class CreatureEntity: Entity {
     private var awakeEyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
     private var sleepEyeMaterial = SimpleMaterial(color: .white, roughness: 0.25, isMetallic: false)
 
-    private var isSleeping: Bool = false
+     var isSleeping: Bool = false
 
     private var zzzRoot: Entity?
     private var zzzSubscription: Cancellable?

@@ -12,6 +12,55 @@ import UIKit
 import ARKit
 import SwiftUI
 final class ARViewModel: ObservableObject {
+    var onFetchCompleted: (() -> Void)?
+
+    enum InteractionMode {
+        case walkToTap
+        case fetch
+    }
+
+    @Published var mode: InteractionMode = .walkToTap
+    
+    struct Ball {
+            let anchor: AnchorEntity
+            let model: ModelEntity
+            let worldPos: SIMD3<Float>
+        }
+
+    private(set) var currentBall: Ball?
+    private(set) var carriedBall: ModelEntity?
+    
+    // fetch flow
+   private var fetchState: FetchState = .idle
+   private enum FetchState { case idle, runningToBall, returningToUser }
+
+   func spawnBall(at worldPos: SIMD3<Float>) {
+       guard let arView else { return }
+
+       // když už míček existuje, smaž ho (MVP)
+       clearBall()
+
+       let anchor = AnchorEntity(world: worldPos)
+
+       let mat = SimpleMaterial(color: .white, roughness: 0.2, isMetallic: false)
+       let ball = ModelEntity(mesh: .generateSphere(radius: 0.025), materials: [mat])
+       ball.name = "fetch_ball"
+
+       anchor.addChild(ball)
+       arView.scene.addAnchor(anchor)
+
+       currentBall = Ball(anchor: anchor, model: ball, worldPos: worldPos)
+   }
+
+   func clearBall() {
+       currentBall?.anchor.removeFromParent()
+       currentBall = nil
+
+       carriedBall?.removeFromParent()
+       carriedBall = nil
+
+       fetchState = .idle
+   }
     
     @Published var creatureAnchor: AnchorEntity?
 
@@ -142,6 +191,33 @@ final class ARViewModel: ObservableObject {
              }
          }
      }
+    func beginFetchRunToBall() { fetchState = .runningToBall }
+    func beginFetchReturnToUser() { fetchState = .returningToUser }
+    func endFetch() { fetchState = .idle }
+    func getFetchState() -> String {
+        switch fetchState { case .idle: return "idle"
+        case .runningToBall: return "runningToBall"
+        case .returningToUser: return "returningToUser" }
+    }
+    func pickUpBall(_ model: ModelEntity) {
+        carriedBall = model
+        currentBall = nil
+    }
+
+    func dropCarriedBall() -> ModelEntity? {
+        let ball = carriedBall
+        carriedBall = nil
+        return ball
+    }
+
+    func clearBallState() {
+        currentBall?.anchor.removeFromParent()
+        currentBall = nil
+        carriedBall = nil
+        fetchState = .idle
+    }
+
+
  }
     
 extension ARViewModel {

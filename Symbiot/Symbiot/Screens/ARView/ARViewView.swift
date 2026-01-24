@@ -10,7 +10,8 @@ import CoreData
 
 struct ARViewView: View {
     let onSettingsTap: () -> Void
-    
+    @State private var fetchedBallsCount = 0
+
     @StateObject private var arViewModel = ARViewModel()
     @Environment(SymbiotViewModel.self) private var symbiotViewModel
     @Injected private var dataManager: DataManaging
@@ -37,33 +38,61 @@ struct ARViewView: View {
                         .ignoresSafeArea()
 
                     VStack {
-                        SymbiotCard {
-                            HStack(spacing: 5) {
-                                ProgressBarVertical(
-                                    value: symbiotViewModel.displayHunger / 100.0 + Double(addedFood)/100,
-                                    color: Colors.Stats.hunger,
-                                    icon: "fork.knife"
-                                )
-                                ProgressBarVertical(
-                                    value: symbiotViewModel.displayEnergy / 100.0 + Double(addedEnergy) / 100,
-                                    color: Colors.Stats.energy,
-                                    icon: "bolt.fill"
-                                )
-                                ProgressBarVertical(
-                                    value: symbiotViewModel.displayHappiness / 100.0,
-                                    color: Colors.Stats.happiness,
-                                    icon: "heart.fill"
-                                )
-                                ProgressBarVertical(
-                                    value: symbiotViewModel.displayCleanliness / 100.0 + Double(addedClean) / 100,
-                                    color: Colors.Stats.cleanliness,
-                                    icon: "drop.fill"
-                                )
+                        if arViewModel.mode == .fetch {
+                            SymbiotCard {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "tennisball.fill")
+                                        .foregroundColor(.white)
+                                        .font(.system(size: 16, weight: .bold))
+
+                                    Text("Fetch: \(fetchedBallsCount)")
+                                        .font(.headline)
+                                        .foregroundColor(Colors.Contrast.white)
+
+                                    Spacer()
+
+                                    // volitelné: reset počítadla
+                                    Button("Reset") {
+                                        fetchedBallsCount = 0
+                                    }
+                                    .font(.caption)
+                                }
+                                .padding(.vertical, 6)
                             }
+                            .padding(.horizontal)
+                            .padding(.bottom, 100)
+                        } else {
+                            SymbiotCard {
+                                HStack(spacing: 5) {
+                                    ProgressBarVertical(
+                                        value: symbiotViewModel.displayHunger / 100.0 + Double(addedFood)/100,
+                                        color: Colors.Stats.hunger,
+                                        icon: "fork.knife"
+                                    )
+                                    ProgressBarVertical(
+                                        value: symbiotViewModel.displayEnergy / 100.0 + Double(addedEnergy) / 100,
+                                        color: Colors.Stats.energy,
+                                        icon: "bolt.fill"
+                                    )
+                                    ProgressBarVertical(
+                                        value: symbiotViewModel.displayHappiness / 100.0,
+                                        color: Colors.Stats.happiness,
+                                        icon: "heart.fill"
+                                    )
+                                    ProgressBarVertical(
+                                        value: symbiotViewModel.displayCleanliness / 100.0 + Double(addedClean) / 100,
+                                        color: Colors.Stats.cleanliness,
+                                        icon: "drop.fill"
+                                    )
+                                }
+                            }
+                            .id(symbiotViewModel.refreshToken)
+                            .padding(.horizontal)
+                            .padding(.bottom, 100)
                         }
-                        .id(symbiotViewModel.refreshToken)
-                        .padding(.horizontal)
-                        .padding(.bottom, 100)
+
+                        
+                        
                         
                         Spacer()
                         VStack(spacing: 12) {
@@ -81,15 +110,18 @@ struct ARViewView: View {
                                     arViewModel.creature = nil
                                     arRestartToken = UUID()
                                 }
+                                
                                 Button("Sleep") {
                                     arViewModel.creature?.sleep()
                                 }
+                            
                                 Button("Wake") {
                                     arViewModel.creature?.wakeUp()
                                     increaseStat(.energy, amount: 100)
                                     addedEnergy = 100
                                     
                                 }
+                                
                                 Button("Sleepify") {
                                     arViewModel.creature?.wakeUp()
                                     increaseStat(.energy, amount: -10)
@@ -113,11 +145,22 @@ struct ARViewView: View {
                                     
                                 }
                                 Button("Play") {
+                                    arViewModel.creature?.playJumpAnimation()
+                                    arViewModel.creature?.playJumpAnimation()
+                                    arViewModel.creature?.playJumpAnimation()
                                     increaseStat(.happiness, amount: 50)
                                 }
                                 Button("-Clean") {
                                     increaseStat(.cleanliness, amount: -50)
                                 }
+                                Button("-Bore") {
+                                    increaseStat(.happiness, amount: -50)
+                                }
+                                Button("Toggle fetch mode") {
+                                    arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
+                                    refreshID = UUID()
+                                }
+
                             }
                         }
                         .padding()
@@ -151,6 +194,9 @@ struct ARViewView: View {
                         addedClean += 1
                     
                     }
+                arViewModel.onFetchCompleted = {
+                    fetchedBallsCount += 1
+                }
                 
             }
             .onDisappear {
@@ -160,6 +206,8 @@ struct ARViewView: View {
                 addedClean = 0
                 addedEnergy = 0
                 addedMood = 0
+                fetchedBallsCount = 0
+
             }
             
         }
