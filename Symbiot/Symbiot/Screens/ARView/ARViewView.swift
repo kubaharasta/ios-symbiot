@@ -54,7 +54,7 @@ struct ARViewView: View {
                             Text("Stats")
                                 .font(.caption)
                             HStack(spacing: 12) {
-                                Button("Feed") {
+                                Button("Drop food") {
                                     arViewModel.clearApples()
                                     arViewModel.spawnApples()
                                     
