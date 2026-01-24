@@ -274,6 +274,15 @@
         }
       }
     },
+    "Sleep" : {
+
+    },
+    "Sleepify" : {
+
+    },
+    "Starve" : {
+
+    },
     "Stats" : {
       "localizations" : {
         "cs" : {
@@ -383,6 +392,9 @@
           }
         }
       }
+    },
+    "Wake" : {
+
     },
     "Wave" : {
       "localizations" : {

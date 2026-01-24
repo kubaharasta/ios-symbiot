@@ -23,6 +23,8 @@ struct ARViewView: View {
     
     @State private var addedFood = 0
     @State private var addedClean = 0
+    @State private var addedEnergy = 0
+    @State private var addedMood = 0
 
     
     var body: some View {
@@ -43,7 +45,7 @@ struct ARViewView: View {
                                     icon: "fork.knife"
                                 )
                                 ProgressBarVertical(
-                                    value: symbiotViewModel.displayEnergy / 100.0,
+                                    value: symbiotViewModel.displayEnergy / 100.0 + Double(addedEnergy) / 100,
                                     color: Colors.Stats.energy,
                                     icon: "bolt.fill"
                                 )
@@ -79,6 +81,20 @@ struct ARViewView: View {
                                     arViewModel.creature = nil
                                     arRestartToken = UUID()
                                 }
+                                Button("Sleep") {
+                                    arViewModel.creature?.sleep()
+                                }
+                                Button("Wake") {
+                                    arViewModel.creature?.wakeUp()
+                                    increaseStat(.energy, amount: 100)
+                                    addedEnergy = 100
+                                    
+                                }
+                                Button("Sleepify") {
+                                    arViewModel.creature?.wakeUp()
+                                    increaseStat(.energy, amount: -10)
+                                }
+
                             }
                             
                             Divider()
@@ -90,6 +106,10 @@ struct ARViewView: View {
                                 Button("Drop food") {
                                     arViewModel.clearApples()
                                     arViewModel.spawnApples()
+                                    
+                                }
+                                Button("Starve") {
+                                    increaseStat(.hunger, amount: -50)
                                     
                                 }
                                 Button("Play") {
@@ -138,6 +158,8 @@ struct ARViewView: View {
                 symbiotViewModel.saveToDatabase()
                 addedFood = 0
                 addedClean = 0
+                addedEnergy = 0
+                addedMood = 0
             }
             
         }

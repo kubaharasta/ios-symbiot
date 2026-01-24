@@ -14,6 +14,20 @@ import Combine
 
 
 final class CreatureEntity: Entity {
+    
+    private var leftEyeEntity: ModelEntity?
+    private var rightEyeEntity: ModelEntity?
+    private var mouthEntity: ModelEntity?
+
+    private var awakeEyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
+    private var sleepEyeMaterial = SimpleMaterial(color: .white, roughness: 0.25, isMetallic: false)
+
+    private var isSleeping: Bool = false
+
+    private var zzzRoot: Entity?
+    private var zzzSubscription: Cancellable?
+    private var zzzTime: Float = 0
+
 
     private let body: ModelEntity
     private let head: ModelEntity
@@ -62,7 +76,7 @@ final class CreatureEntity: Entity {
         self.material.color = .init(tint: defaultColor, texture: nil)
         self.currentTint = defaultColor
 
-
+        
         
         // MENŠÍ TĚLO + lehký elipsoid (scale)
         body = ModelEntity(
@@ -105,22 +119,28 @@ final class CreatureEntity: Entity {
         rightLeg.addChild(rightFoot)
 
         // Oči + pusa (jen tvar/proporce)
-        let eyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
+        awakeEyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
 
         let leftEye = ModelEntity(
             mesh: .generateSphere(radius: 0.020),
-            materials: [eyeMaterial]
+            materials: [awakeEyeMaterial]
         )
 
         let rightEye = ModelEntity(
             mesh: .generateSphere(radius: 0.020),
-            materials: [eyeMaterial]
+            materials: [awakeEyeMaterial]
         )
 
         let mouth = ModelEntity(
             mesh: .generateBox(size: [0.018, 0.006, 0.003]),
-            materials: [eyeMaterial]
+            materials: [awakeEyeMaterial]
         )
+
+        // ✅ ulož reference
+        self.leftEyeEntity = leftEye
+        self.rightEyeEntity = rightEye
+        self.mouthEntity = mouth
+
 
         head.addChild(leftEye)
         head.addChild(rightEye)
@@ -500,6 +520,13 @@ extension CreatureEntity {
         //}
         currentTint = color
         updateAntennaGlowColor(color)
+        if isSleeping {
+            let eyelidColor = color.withAlphaComponent(0.98)
+            sleepEyeMaterial = SimpleMaterial(color: eyelidColor, roughness: 0.25, isMetallic: false)
+            leftEyeEntity?.model?.materials = [sleepEyeMaterial]
+            rightEyeEntity?.model?.materials = [sleepEyeMaterial]
+        }
+
 
     }
 
@@ -662,6 +689,97 @@ extension CreatureEntity {
         leftArm.transform = leftArmBaseTransform
         if !isWavingRight { rightArm.transform = rightArmBaseTransform }
         body.transform = bodyBaseTransform
+    }
+}
+
+extension CreatureEntity {
+
+    func sleep() {
+        guard !isSleeping else { return }
+        isSleeping = true
+
+        // ✅ oči jako "víčka" = aktuální barva tvora
+        let eyelidColor = currentTint.withAlphaComponent(0.98)
+        sleepEyeMaterial = SimpleMaterial(color: eyelidColor, roughness: 0.25, isMetallic: false)
+
+        leftEyeEntity?.model?.materials = [sleepEyeMaterial]
+        rightEyeEntity?.model?.materials = [sleepEyeMaterial]
+
+        // (volitelně) pusu můžeš nechat černou, nebo taky přebarvit / schovat
+        // mouthEntity?.model?.materials = [sleepEyeMaterial]
+
+        showZZZ()
+    }
+
+    func wakeUp() {
+        guard isSleeping else { return }
+        isSleeping = false
+
+        leftEyeEntity?.model?.materials = [awakeEyeMaterial]
+        rightEyeEntity?.model?.materials = [awakeEyeMaterial]
+
+        hideZZZ()
+    }
+}
+extension CreatureEntity {
+
+    func showZZZ() {
+        guard zzzRoot == nil else { return }
+
+        let root = Entity()
+        root.name = "zzz_root"
+
+        // umístění nad hlavou (v lokálním prostoru creature)
+        root.position = [0, 0.22, 0.02]
+        addChild(root)
+        zzzRoot = root
+
+        // 3D text
+        let mesh = MeshResource.generateText(
+            "ZZZ",
+            extrusionDepth: 0.002,
+            font: .systemFont(ofSize: 0.08, weight: .bold),
+            containerFrame: .zero,
+            alignment: .center,
+            lineBreakMode: .byWordWrapping
+        )
+
+        let mat = SimpleMaterial(color: .white.withAlphaComponent(0.95), roughness: 0.25, isMetallic: false)
+        let textEntity = ModelEntity(mesh: mesh, materials: [mat])
+        textEntity.scale = [0.5, 0.5, 0.5] // doladíš velikost
+        root.addChild(textEntity)
+
+        startZZZUpdates()
+    }
+
+    func hideZZZ() {
+        zzzSubscription?.cancel()
+        zzzSubscription = nil
+        zzzRoot?.removeFromParent()
+        zzzRoot = nil
+        zzzTime = 0
+    }
+
+    func startZZZUpdates() {
+        guard zzzSubscription == nil else { return }
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in self?.startZZZUpdates() }
+            return
+        }
+
+        zzzSubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] ev in
+            guard let self, let root = self.zzzRoot else { return }
+            self.zzzTime += Float(ev.deltaTime)
+
+            // jemné plavání nahoru/dolů + lehký sway
+            let bob = sin(self.zzzTime * 1.6) * 0.01
+            let sway = sin(self.zzzTime * 1.1) * 0.10
+
+            var t = root.transform
+            t.translation.y = 0.22 + bob
+            t.rotation = simd_quatf(angle: sway, axis: [0, 1, 0])
+            root.transform = t
+        }
     }
 }
 
