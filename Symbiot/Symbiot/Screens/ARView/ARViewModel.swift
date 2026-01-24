@@ -86,34 +86,74 @@ final class ARViewModel: ObservableObject {
     func spawnApples(count: Int = 6,
                      minRadius: Float = 0.25,
                      maxRadius: Float = 0.60) {
-        
+
         guard let arView,
               let creatureAnchor
         else { return }
-        
+
         let center = creatureAnchor.position(relativeTo: nil)
-        
+
         for _ in 0..<count {
             let angle = Float.random(in: 0..<(2 * .pi))
             let dist  = Float.random(in: minRadius...maxRadius)
             let offset = SIMD3<Float>(cos(angle) * dist, 0, sin(angle) * dist)
-            
+
             let worldPos = center + offset + SIMD3<Float>(0, 0.03, 0)
-            
+
             let appleAnchor = AnchorEntity(world: worldPos)
+
             
-            let material = SimpleMaterial(color: .red, roughness: 0.4, isMetallic: false)
-            let apple = ModelEntity(mesh: .generateSphere(radius: 0.025),
-                                    materials: [material])
-            apple.name = "apple"
+            let appleMaterial = SimpleMaterial(
+                color: UIColor(red: 0.85, green: 0.1, blue: 0.1, alpha: 1.0),
+                roughness: 0.35,
+                isMetallic: false
+            )
+
+            let appleBody = ModelEntity(
+                mesh: .generateSphere(radius: 0.025),
+                materials: [appleMaterial]
+            )
+            appleBody.scale = [1.0, 0.95, 1.0] // lehce “zploštělé”
+            appleBody.name = "apple_body"
+
             
-            appleAnchor.addChild(apple)
+            let stemMaterial = SimpleMaterial(
+                color: UIColor(red: 0.15, green: 0.35, blue: 0.18, alpha: 1.0),
+                roughness: 0.6,
+                isMetallic: false
+            )
+
+            let stemLeft = ModelEntity(
+                mesh: .generateCylinder(height: 0.018, radius: 0.002),
+                materials: [stemMaterial]
+            )
+
+            let stemRight = ModelEntity(
+                mesh: .generateCylinder(height: 0.018, radius: 0.002),
+                materials: [stemMaterial]
+            )
+
+            // umístění stopky NAHOŘE
+            stemLeft.position = [0, 0.026, 0]
+            stemRight.position = [0, 0.026, 0]
+
+            // natočení do tvaru V
+            stemLeft.transform.rotation =
+                simd_quatf(angle: .pi / 6, axis: [0, 0, 1])
+            stemRight.transform.rotation =
+                simd_quatf(angle: -.pi / 6, axis: [0, 0, 1])
+
+            // složení jablka
+            appleBody.addChild(stemLeft)
+            appleBody.addChild(stemRight)
+
+            appleAnchor.addChild(appleBody)
             arView.scene.addAnchor(appleAnchor)
-            
+
             apples.append(Apple(anchor: appleAnchor, position: worldPos))
         }
     }
-    
+
     func clearApples() {
         for a in apples { a.anchor.removeFromParent() }
         apples.removeAll()

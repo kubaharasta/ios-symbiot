@@ -9,6 +9,8 @@ import SwiftUI
 import CoreData
 
 struct ARViewView: View {
+    @State private var showActions = false
+    
     let onSettingsTap: () -> Void
     @State private var fetchedBallsCount = 0
 
@@ -36,8 +38,7 @@ struct ARViewView: View {
                     ARViewContainer(viewModel: arViewModel)
                         .id("\(arRestartToken)-\(refreshID)")
                         .ignoresSafeArea()
-
-                    VStack {
+                        VStack {
                         if arViewModel.mode == .fetch {
                             SymbiotCard {
                                 HStack(spacing: 12) {
@@ -52,10 +53,7 @@ struct ARViewView: View {
                                     Spacer()
 
                                     // volitelné: reset počítadla
-                                    Button("Reset") {
-                                        fetchedBallsCount = 0
-                                    }
-                                    .font(.caption)
+                                    
                                 }
                                 .padding(.vertical, 6)
                             }
@@ -94,22 +92,53 @@ struct ARViewView: View {
                         
                         
                         
+                         
                         Spacer()
-                        VStack(spacing: 12) {
+                            if arViewModel.mode == .fetch {
+                                Button("End fetch") {
+                                    increaseStat(.happiness, amount: Double((fetchedBallsCount * 1000) / 100) )
+                                    arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
+                                    
+                                }
+                                .padding(.horizontal)
+                                .buttonStyle(.primary)
+                            }
+                            else {
+                                Button("Interactions") {
+                                    showActions.toggle()
+                                }
+                                .padding(.horizontal)
+                                .buttonStyle(.primary)
+                                .confirmationDialog(
+                                    "Choose interaction",
+                                    isPresented: $showActions,
+                                    titleVisibility: .visible
+                                ) {
+                                    Button("Drop food") {
+                                        arViewModel.clearApples()
+                                        arViewModel.spawnApples()
+                                        
+                                    }
+                                    Button("Play fetch") {
+                                        arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
+                                        refreshID = UUID()
+                                    }
+                                    /*Button("Fetch (přines)") { arViewModel.mode = .fetch }
+                                    Button("Walk") { arViewModel.mode = .walkToTap }
+                                    Button("Wash") { /* až bude wash mode, přepni sem */ }*/
+                                    Button("Cancel", role: .cancel) { }
+                                }
+
+                            }
+                                                VStack(spacing: 12) {
                             Text("Debug")
                             
                             // Animation buttons
                             HStack(spacing: 12) {
-                                Button("Wave") {
-                                    arViewModel.creature?.waveRightHand()
-                                }
-                                Button("Jump") {
+                                
+                                /*Button("Jump") {
                                     arViewModel.creature?.playJumpAnimation()
-                                }
-                                Button("Reset") {
-                                    arViewModel.creature = nil
-                                    arRestartToken = UUID()
-                                }
+                                }*/
                                 
                                 Button("Sleep") {
                                     arViewModel.creature?.sleep()
@@ -126,42 +155,20 @@ struct ARViewView: View {
                                     arViewModel.creature?.wakeUp()
                                     increaseStat(.energy, amount: -10)
                                 }
-
-                            }
-                            
-                            Divider()
-                            
-                            // Stat increase buttons
-                            Text("Stats")
-                                .font(.caption)
-                            HStack(spacing: 12) {
-                                Button("Drop food") {
-                                    arViewModel.clearApples()
-                                    arViewModel.spawnApples()
-                                    
-                                }
                                 Button("Starve") {
                                     increaseStat(.hunger, amount: -50)
                                     
                                 }
-                                Button("Play") {
-                                    arViewModel.creature?.playJumpAnimation()
-                                    arViewModel.creature?.playJumpAnimation()
-                                    arViewModel.creature?.playJumpAnimation()
-                                    increaseStat(.happiness, amount: 50)
-                                }
-                                Button("-Clean") {
+                                Button("Dirt") {
                                     increaseStat(.cleanliness, amount: -50)
                                 }
-                                Button("-Bore") {
+                                Button("Bore") {
                                     increaseStat(.happiness, amount: -50)
-                                }
-                                Button("Toggle fetch mode") {
-                                    arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
-                                    refreshID = UUID()
                                 }
 
                             }
+                            
+                            
                         }
                         .padding()
                         .background(.ultraThinMaterial)
@@ -209,6 +216,7 @@ struct ARViewView: View {
                 fetchedBallsCount = 0
 
             }
+            
             
         }
     }

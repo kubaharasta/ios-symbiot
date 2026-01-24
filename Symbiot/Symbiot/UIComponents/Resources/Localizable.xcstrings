@@ -1,12 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "-Bore" : {
-
-    },
-    "-Clean" : {
-
-    },
     "%lld%%" : {
       "localizations" : {
         "cs" : {
@@ -88,6 +82,12 @@
         }
       }
     },
+    "Bore" : {
+
+    },
+    "Cancel" : {
+
+    },
     "CANCEL" : {
       "localizations" : {
         "cs" : {
@@ -97,6 +97,9 @@
           }
         }
       }
+    },
+    "Choose interaction" : {
+
     },
     "Color scheme" : {
       "localizations" : {
@@ -153,7 +156,13 @@
         }
       }
     },
+    "Dirt" : {
+
+    },
     "Drop food" : {
+
+    },
+    "End fetch" : {
 
     },
     "English" : {
@@ -199,7 +208,11 @@
         }
       }
     },
+    "Interactions" : {
+
+    },
     "Jump" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -231,6 +244,7 @@
       }
     },
     "Play" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -240,7 +254,11 @@
         }
       }
     },
+    "Play fetch" : {
+
+    },
     "Reset" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -389,9 +407,6 @@
         }
       }
     },
-    "Toggle fetch mode" : {
-
-    },
     "Version" : {
       "localizations" : {
         "cs" : {
@@ -406,6 +421,7 @@
 
     },
     "Wave" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
