@@ -14,6 +14,8 @@ struct NonARCreatureView: UIViewRepresentable {
     var minScale: Float = 1.0
     var maxScale: Float = 1.4
     var symbiotColor: UIColor?
+    
+    var isSleeping: Bool = false
 
     var backgroundColor: UIColor = {
         if let cg = UIColor(named: "Background") {
@@ -89,6 +91,11 @@ struct NonARCreatureView: UIViewRepresentable {
         }
         
         creature.playIdleAnimation()
+        if isSleeping {
+            creature.sleep()
+        } else {
+            creature.wakeUp()
+        }
 
         // Gesta
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePan(_:)))
@@ -110,11 +117,21 @@ struct NonARCreatureView: UIViewRepresentable {
 
     func updateUIView(_ uiView: ARView, context: Context) {
         enforceNonARMode(on: uiView, backgroundColor: backgroundColor)
-        
+
         if let color = symbiotColor, let creature = context.coordinator.creature {
             creature.setColor(color)
         }
+
+        // uspání/probuzení 
+        if let creature = context.coordinator.creature {
+            if isSleeping {
+                creature.sleep()
+            } else {
+                creature.wakeUp()
+            }
+        }
     }
+
 
     // MARK: - Helpers
 

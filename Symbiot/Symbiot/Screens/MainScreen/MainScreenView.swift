@@ -18,6 +18,7 @@ struct MainScreenView: View {
     @EnvironmentObject private var colors: ObservableColors
     @State private var cancellables = Set<AnyCancellable>()
     #endif
+    @Environment(SymbiotViewModel.self) private var symbiotViewModel
     
     private var primaryColor: Color {
         #if os(iOS)
@@ -75,7 +76,7 @@ struct MainScreenView: View {
                             .shadow(color: primaryColor.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
-                            NonARCreatureView(symbiotColor: symbiotUIColor)
+                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: symbiotViewModel.isSleeping)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                                 .padding(.zero)
                             
