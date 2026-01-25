@@ -75,10 +75,16 @@ struct ARViewContainer: UIViewRepresentable {
             creature.setColor(color)
         }
         
-        // Start environment scanning every 2 seconds
-        context.coordinator.scanTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak arView] _ in
-            guard let frame = arView?.session.currentFrame else { return }
-            EnvironmentScanner.shared.analyze(frame: frame)
+        // Invalidate any existing timer first
+        context.coordinator.scanTimer?.invalidate()
+        
+        // Start environment scanning only if location scheme is active
+        if ColorSchemeManager.shared.currentScheme == .location {
+            context.coordinator.scanTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak arView] _ in
+                guard let arView = arView,
+                      let frame = arView.session.currentFrame else { return }
+                EnvironmentScanner.shared.analyze(frame: frame)
+            }
         }
         
         // Observe nature score changes and update color when location scheme is active
@@ -133,6 +139,22 @@ struct ARViewContainer: UIViewRepresentable {
               let symbiot = dataManager.fetchSymbiot() else { return }
         
         #if os(iOS)
+        // Manage timer based on current scheme
+        if ColorSchemeManager.shared.currentScheme == .location {
+            // Start timer if not already running
+            if context.coordinator.scanTimer == nil {
+                context.coordinator.scanTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak uiView] _ in
+                    guard let arView = uiView,
+                          let frame = arView.session.currentFrame else { return }
+                    EnvironmentScanner.shared.analyze(frame: frame)
+                }
+            }
+        } else {
+            // Stop timer if location scheme is not active
+            context.coordinator.scanTimer?.invalidate()
+            context.coordinator.scanTimer = nil
+        }
+        
         let color: UIColor
         if ColorSchemeManager.shared.currentScheme == .location {
             let natureScore = EnvironmentScanner.shared.natureScore

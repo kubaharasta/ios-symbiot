@@ -40,8 +40,17 @@ class EnvironmentScanner {
         let buffer = frame.capturedImage
         
         let request = VNClassifyImageRequest { [weak self] request, error in
-            guard let self = self,
-                  let results = request.results as? [VNClassificationObservation] else { return }
+            guard let self = self else { return }
+            
+            if let error = error {
+                print("Vision classification error: \(error.localizedDescription)")
+                return
+            }
+            
+            guard let results = request.results as? [VNClassificationObservation],
+                  !results.isEmpty else {
+                return
+            }
             
             self.calculateScore(from: Array(results.prefix(5)))
         }
@@ -50,7 +59,7 @@ class EnvironmentScanner {
             let handler = VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .up, options: [:])
             try handler.perform([request])
         } catch {
-            print("Vision error: \(error.localizedDescription)")
+            print("Vision handler error: \(error.localizedDescription)")
         }
     }
     
