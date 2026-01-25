@@ -47,6 +47,9 @@ struct SymbiotApp: App {
             ContentView()
                 .preferredColorScheme(.dark)
                 .environment(SymbiotViewModel(dataManager: dataManager))
+                #if os(iOS)
+                .environmentObject(ObservableColors.shared)
+                #endif
         }
     }
 }

@@ -15,8 +15,17 @@ struct MainScreenView: View {
     @State private var isShowingHelp: Bool = false
     @State private var symbiot: SymbiotEntity?
     #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
     @State private var cancellables = Set<AnyCancellable>()
     #endif
+    
+    private var primaryColor: Color {
+        #if os(iOS)
+        return colors.primary
+        #else
+        return Colors.primary
+        #endif
+    }
     
     private var symbiotUIColor: UIColor {
         guard let symbiot = symbiot else {
@@ -61,9 +70,9 @@ struct MainScreenView: View {
                                 )
                                 .overlay(
                             RoundedRectangle(cornerRadius: 18)
-                                .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
+                                .stroke(primaryColor.opacity(0.4), lineWidth: 2)
                             )
-                            .shadow(color: Colors.primary.opacity(0.4), radius: 10, x: 0, y: 5)
+                            .shadow(color: primaryColor.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
                             NonARCreatureView(symbiotColor: symbiotUIColor)
@@ -84,7 +93,7 @@ struct MainScreenView: View {
                                     .clipShape(Circle())
                                     .overlay(
                                         Circle()
-                                            .stroke(Colors.primary.opacity(0.4), lineWidth: 1)
+                                            .stroke(primaryColor.opacity(0.4), lineWidth: 1)
                                     )
                             }
                             .padding(12)
@@ -165,23 +174,11 @@ struct MainScreenView: View {
     
     #if os(iOS)
     private func setupColorObservers() {
-        // Observe nature score changes only (for location scheme)
-        // The color scheme change is already handled in SettingsViewModel
-        let dataManager = self.dataManager
-        EnvironmentScanner.shared.natureScoreSubject
-            .debounce(for: .milliseconds(1000), scheduler: DispatchQueue.main)
-            .sink { [self] (score: Double) in
-                // Only update if location scheme is active
-                guard ColorSchemeManager.shared.currentScheme == .location,
-                      let symbiot = symbiot else { return }
-                
-                ColorSchemeManager.shared.updateSymbiotColor(
-                    symbiot: symbiot,
-                    dataManager: dataManager,
-                    animated: true
-                )
-            }
-            .store(in: &cancellables)
+        // No need to observe nature score changes on main screen
+        // The color is stored in CoreData and only updates when:
+        // 1. User changes color scheme in settings (handled by SettingsViewModel)
+        // 2. AR view updates the color based on environment (saved to CoreData)
+        // The main screen should display the stored color, not live updates
     }
     #endif
 }
@@ -189,6 +186,17 @@ struct MainScreenView: View {
 private struct HelpOverlay: View {
     @Binding var isPresented: Bool
     var title: LocalizedStringKey
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    
+    private var primaryColor: Color {
+        return colors.primary
+    }
+    #else
+    private var primaryColor: Color {
+        return Colors.primary
+    }
+    #endif
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -219,7 +227,7 @@ private struct HelpOverlay: View {
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
                             .overlay(
-                                Circle().stroke(Colors.primary.opacity(0.4), lineWidth: 1)
+                                Circle().stroke(primaryColor.opacity(0.4), lineWidth: 1)
                             )
                     }
                 }
@@ -235,9 +243,9 @@ private struct HelpOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(Colors.primary.opacity(0.4), lineWidth: 2)
+                    .stroke(primaryColor.opacity(0.4), lineWidth: 2)
             )
-            .shadow(color: Colors.primary.opacity(0.35), radius: 20, x: 0, y: 10)
+            .shadow(color: primaryColor.opacity(0.35), radius: 20, x: 0, y: 10)
             .padding(.horizontal, 24)
             .padding(.top, 100)
         }

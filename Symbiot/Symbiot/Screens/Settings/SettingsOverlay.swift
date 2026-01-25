@@ -11,6 +11,17 @@ struct SettingsOverlay<Content: View>: View {
     @Binding var isPresented: Bool
     let title: String
     @ViewBuilder let content: Content
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    
+    private var primaryColor: Color {
+        return colors.primary
+    }
+    #else
+    private var primaryColor: Color {
+        return Colors.primary
+    }
+    #endif
     
     var body: some View {
         ZStack {
@@ -24,7 +35,7 @@ struct SettingsOverlay<Content: View>: View {
                         Text(title.uppercased())
                             .font(.headline.bold())
                             .tracking(1)
-                            .foregroundColor(Colors.primary)
+                            .foregroundColor(primaryColor)
                         Spacer()
                         Button { isPresented = false } label: {
                             Image(systemName: "xmark")
@@ -42,7 +53,7 @@ struct SettingsOverlay<Content: View>: View {
                         .fill(.ultraThinMaterial)
                         .overlay(
                             RoundedRectangle(cornerRadius: 24)
-                                .stroke(Colors.primary.opacity(0.3), lineWidth: 1)
+                                .stroke(primaryColor.opacity(0.3), lineWidth: 1)
                         )
                 )
                 .padding(.horizontal, 40)

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import CoreData
+import Combine
 
 struct ARViewView: View {
     @State private var showActions = false
@@ -28,6 +29,13 @@ struct ARViewView: View {
     @State private var addedClean = 0
     @State private var addedEnergy = 0
     @State private var addedMood = 0
+    
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    @State private var colorUpdateTrigger: Int = 0
+    @State private var cancellables = Set<AnyCancellable>()
+    @State private var lastKnownColor: (red: Double, green: Double, blue: Double)?
+    #endif
 
     
     var body: some View {
@@ -101,14 +109,24 @@ struct ARViewView: View {
                                     
                                 }
                                 .padding(.horizontal)
+                                #if os(iOS)
+                                .buttonStyle(.primary(color: colors.primary))
+                                .id("endFetch-\(colorUpdateTrigger)")
+                                #else
                                 .buttonStyle(.primary)
+                                #endif
                             }
                             else {
                                 Button("Interactions") {
                                     showActions.toggle()
                                 }
                                 .padding(.horizontal)
+                                #if os(iOS)
+                                .buttonStyle(.primary(color: colors.primary))
+                                .id("interactions-\(colorUpdateTrigger)")
+                                #else
                                 .buttonStyle(.primary)
+                                #endif
                                 .confirmationDialog(
                                     "Choose interaction",
                                     isPresented: $showActions,
@@ -188,6 +206,9 @@ struct ARViewView: View {
             .onAppear {
                 loadSymbiot()
                 symbiotViewModel.startHeartbeat()
+                #if os(iOS)
+                setupColorObserver()
+                #endif
 
                 // ✅ propojení AR → staty
                 arViewModel.onApplePicked = {
@@ -214,7 +235,9 @@ struct ARViewView: View {
                 addedEnergy = 0
                 addedMood = 0
                 fetchedBallsCount = 0
-
+                #if os(iOS)
+                cancellables.removeAll()
+                #endif
             }
             
             
@@ -233,6 +256,54 @@ struct ARViewView: View {
     private func increaseStatNoRefresh(_ stat: SymbiotViewModel.StatType, amount: Double) {
         symbiotViewModel.updateStat(stat, amount: amount)
     }
+    
+    #if os(iOS)
+    private func setupColorObserver() {
+        // Observe when symbiot appearance changes in CoreData
+        // This ensures creature color and UI updates when color scheme changes
+        Timer.publish(every: 0.5, on: .main, in: .common)
+            .autoconnect()
+            .sink { [self] _ in
+                // Reload symbiot to get latest appearance
+                loadSymbiot()
+                
+                // Check if symbiot appearance changed
+                guard let symbiot = dataManager.fetchSymbiot(),
+                      let appearance = symbiot.appearance,
+                      let creature = arViewModel.creature else { return }
+                
+                let currentColor = (
+                    red: appearance.primaryColorRed,
+                    green: appearance.primaryColorGreen,
+                    blue: appearance.primaryColorBlue
+                )
+                
+                // Only update if color actually changed
+                if let lastColor = lastKnownColor {
+                    let threshold: Double = 0.01
+                    if abs(lastColor.red - currentColor.red) < threshold &&
+                       abs(lastColor.green - currentColor.green) < threshold &&
+                       abs(lastColor.blue - currentColor.blue) < threshold {
+                        return // Color hasn't changed significantly
+                    }
+                }
+                
+                // Update creature color
+                let color = UIColor(
+                    red: CGFloat(currentColor.red),
+                    green: CGFloat(currentColor.green),
+                    blue: CGFloat(currentColor.blue),
+                    alpha: 1.0
+                )
+                creature.setColor(color)
+                lastKnownColor = currentColor
+                
+                // Trigger UI update for buttons
+                colorUpdateTrigger += 1
+            }
+            .store(in: &cancellables)
+    }
+    #endif
 }
 
 #Preview {

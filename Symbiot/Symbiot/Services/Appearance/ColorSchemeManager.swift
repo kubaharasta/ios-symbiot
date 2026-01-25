@@ -114,6 +114,11 @@ class ColorSchemeManager {
                 environmentType: nil
             )
         }
+        
+        // Notify ObservableColors of color change
+        #if os(iOS)
+        NotificationCenter.default.post(name: NSNotification.Name("ColorSchemeChanged"), object: nil)
+        #endif
     }
     
     func getCurrentColor(for symbiot: SymbiotEntity) -> Color {
@@ -127,11 +132,8 @@ class ColorSchemeManager {
             return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
             
         case .location:
-            #if os(iOS)
-            let natureScore = EnvironmentScanner.shared.natureScore
-            let rgb = calculateLocationColor(from: natureScore)
-            return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
-            #else
+            // Use stored appearance color, not live nature score
+            // The live nature score is only used in AR view for real-time updates
             if let appearance = symbiot.appearance {
                 return Color(
                     red: appearance.primaryColorRed,
@@ -140,7 +142,6 @@ class ColorSchemeManager {
                 )
             }
             return Color(red: 0.5, green: 0.5, blue: 0.5)
-            #endif
         }
     }
 }

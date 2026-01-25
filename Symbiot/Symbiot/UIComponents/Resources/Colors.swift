@@ -6,19 +6,68 @@
 //
 
 import SwiftUI
+import Combine
+
+// Observable object for reactive primary color
+#if os(iOS)
+@MainActor
+final class ObservableColors: ObservableObject {
+    static let shared = ObservableColors()
+    
+    @Published var primary: Color = Color("Primary")
+    
+    private var cancellables = Set<AnyCancellable>()
+    private var updateTimer: Timer?
+    
+    private init() {
+        updatePrimaryColor()
+        startUpdateTimer()
+        
+        // Observe color scheme changes
+        NotificationCenter.default.publisher(for: NSNotification.Name("ColorSchemeChanged"))
+            .sink { [weak self] _ in
+                self?.updatePrimaryColor()
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func startUpdateTimer() {
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
+            self?.updatePrimaryColor()
+        }
+    }
+    
+    private func updatePrimaryColor() {
+        let dataManager: DataManaging = DIContainer.shared.resolve()
+        if let symbiot = dataManager.fetchSymbiot() {
+            let newColor = ColorSchemeManager.shared.getCurrentColor(for: symbiot)
+            if newColor != primary {
+                primary = newColor
+            }
+        } else {
+            if primary != Color("Primary") {
+                primary = Color("Primary")
+            }
+        }
+    }
+    
+    deinit {
+        updateTimer?.invalidate()
+    }
+}
+#endif
 
 enum Colors {
     static let background = Color("Background")
     
     // Dynamic color from symbiot, falls back to asset color
+    // On iOS, use ObservableColors.shared.primary for reactive updates
     static var primary: Color {
         #if os(iOS)
-        let dataManager: DataManaging = DIContainer.shared.resolve()
-        if let symbiot = dataManager.fetchSymbiot() {
-            return ColorSchemeManager.shared.getCurrentColor(for: symbiot)
-        }
-        #endif
+        return ObservableColors.shared.primary
+        #else
         return Color("Primary")
+        #endif
     }
     
     static let secondary = Color("Secondary")

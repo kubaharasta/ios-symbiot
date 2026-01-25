@@ -11,6 +11,17 @@ struct SettingsView: View {
     @State var viewModel = SettingsViewModel()
     
     @State private var activeOverlay: OverlayType? = nil
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    
+    private var primaryColor: Color {
+        return colors.primary
+    }
+    #else
+    private var primaryColor: Color {
+        return Colors.primary
+    }
+    #endif
     
     enum OverlayType: Identifiable {
         case backup, terms, deleteConfirmation, resetAR
@@ -97,14 +108,14 @@ private extension SettingsView {
             Toggle(isOn: $viewModel.state.allowNotifications) {
                 Label("Allow notifications", systemImage: "bell.fill").foregroundColor(.white)
             }
-            .tint(Colors.primary)
+            .tint(primaryColor)
             
             Divider().background(Colors.Contrast.gray500)
             
             Toggle(isOn: $viewModel.state.hapticsEnabled) {
                 Label("Haptics", systemImage: "hand.tap.fill").foregroundColor(.white)
             }
-            .tint(Colors.primary)
+            .tint(primaryColor)
         }
         .sensoryFeedback(.selection, trigger: viewModel.state.allowNotifications)
         .sensoryFeedback(.selection, trigger: viewModel.state.hapticsEnabled)
@@ -171,7 +182,7 @@ private extension SettingsView {
         case .backup, .terms:
             Image(systemName: activeOverlay == .backup ? "icloud.and.arrow.up" : "doc.text")
                 .font(.system(size: 40))
-                .foregroundColor(Colors.primary)
+                .foregroundColor(primaryColor)
             
             Text("This part will be available later.")
                 .font(.subheadline)
@@ -205,7 +216,7 @@ private extension SettingsView {
                 Text(value).foregroundColor(Colors.Contrast.gray500)
             }
             if showChevron {
-                Image(systemName: "chevron.right").font(.caption2.bold()).foregroundColor(Colors.primary)
+                Image(systemName: "chevron.right").font(.caption2.bold()).foregroundColor(primaryColor)
             }
         }
         .padding(.vertical, 4)

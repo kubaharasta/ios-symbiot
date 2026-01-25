@@ -6,12 +6,16 @@
 //
 
 import SwiftUI
+import Combine
 
 struct ContentView: View {
     @Environment(SymbiotViewModel.self) private var symbiotViewModel
     @Environment(\.scenePhase) private var scenePhase
     
     @State private var showSettings = false
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    #endif
     
     var body: some View {
         ZStack {
@@ -31,7 +35,11 @@ struct ContentView: View {
                         Label("Stats", systemImage: "chart.bar")
                     }
             }
+            #if os(iOS)
+            .tint(colors.primary)
+            #else
             .tint(Colors.primary)
+            #endif
         }
         .fullScreenCover(isPresented: $showSettings) {
             NavigationStack {
@@ -61,6 +69,7 @@ struct ContentView: View {
             }
         }
     }
+    
 }
 
 #Preview {

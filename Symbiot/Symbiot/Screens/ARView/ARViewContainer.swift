@@ -52,8 +52,19 @@ struct ARViewContainer: UIViewRepresentable {
         // Set symbiot color based on current scheme
         #if os(iOS)
         if let symbiot = dataManager.fetchSymbiot() {
-            let color: UIColor
-            if ColorSchemeManager.shared.currentScheme == .location {
+        let color: UIColor
+        if ColorSchemeManager.shared.currentScheme == .location {
+            // Use stored appearance color when switching schemes
+            // Live nature score is only used for real-time updates via the observer
+            if let appearance = symbiot.appearance {
+                color = UIColor(
+                    red: CGFloat(appearance.primaryColorRed),
+                    green: CGFloat(appearance.primaryColorGreen),
+                    blue: CGFloat(appearance.primaryColorBlue),
+                    alpha: 1.0
+                )
+            } else {
+                // Fallback to live nature score if no stored color
                 let natureScore = EnvironmentScanner.shared.natureScore
                 let rgb = ColorSchemeManager.shared.calculateLocationColor(from: natureScore)
                 color = UIColor(
@@ -62,7 +73,8 @@ struct ARViewContainer: UIViewRepresentable {
                     blue: CGFloat(rgb.blue),
                     alpha: 1.0
                 )
-            } else if let appearance = symbiot.appearance {
+            }
+        } else if let appearance = symbiot.appearance {
                 color = UIColor(
                     red: CGFloat(appearance.primaryColorRed),
                     green: CGFloat(appearance.primaryColorGreen),
@@ -134,7 +146,8 @@ struct ARViewContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: ARView, context: Context) {
-        // Update creature color based on current scheme
+        // Always update creature color based on current scheme
+        // This ensures color updates when scheme changes
         guard let creature = viewModel.creature,
               let symbiot = dataManager.fetchSymbiot() else { return }
         
@@ -157,14 +170,26 @@ struct ARViewContainer: UIViewRepresentable {
         
         let color: UIColor
         if ColorSchemeManager.shared.currentScheme == .location {
-            let natureScore = EnvironmentScanner.shared.natureScore
-            let rgb = ColorSchemeManager.shared.calculateLocationColor(from: natureScore)
-            color = UIColor(
-                red: CGFloat(rgb.red),
-                green: CGFloat(rgb.green),
-                blue: CGFloat(rgb.blue),
-                alpha: 1.0
-            )
+            // Use stored appearance color when switching schemes
+            // Live nature score is only used for real-time updates via the observer
+            if let appearance = symbiot.appearance {
+                color = UIColor(
+                    red: CGFloat(appearance.primaryColorRed),
+                    green: CGFloat(appearance.primaryColorGreen),
+                    blue: CGFloat(appearance.primaryColorBlue),
+                    alpha: 1.0
+                )
+            } else {
+                // Fallback to live nature score if no stored color
+                let natureScore = EnvironmentScanner.shared.natureScore
+                let rgb = ColorSchemeManager.shared.calculateLocationColor(from: natureScore)
+                color = UIColor(
+                    red: CGFloat(rgb.red),
+                    green: CGFloat(rgb.green),
+                    blue: CGFloat(rgb.blue),
+                    alpha: 1.0
+                )
+            }
         } else if let appearance = symbiot.appearance {
             color = UIColor(
                 red: CGFloat(appearance.primaryColorRed),
@@ -206,6 +231,7 @@ struct ARViewContainer: UIViewRepresentable {
         
         deinit {
             pickupTimer?.invalidate()
+            fetchSub?.cancel()
             #if os(iOS)
             scanTimer?.invalidate()
             environmentCancellable?.cancel()
@@ -274,7 +300,12 @@ struct ARViewContainer: UIViewRepresentable {
         private func updateFetch() {
             guard let arView = arView,
                   let creatureAnchor = parent.viewModel.creatureAnchor
-            else { return }
+            else {
+                // Clean up if AR view is gone
+                fetchSub?.cancel()
+                fetchSub = nil
+                return
+            }
 
             let creaturePos = creatureAnchor.position(relativeTo: nil)
 
@@ -283,6 +314,8 @@ struct ARViewContainer: UIViewRepresentable {
             if state == "runningToBall" {
                 guard let ball = parent.viewModel.currentBall else {
                     parent.viewModel.endFetch()
+                    fetchSub?.cancel()
+                    fetchSub = nil
                     return
                 }
 
@@ -317,6 +350,8 @@ struct ARViewContainer: UIViewRepresentable {
                     dropBallNearCreature()
                     parent.viewModel.onFetchCompleted?()
                     parent.viewModel.endFetch()
+                    fetchSub?.cancel()
+                    fetchSub = nil
                 }
             }
         }

@@ -9,12 +9,23 @@ import SwiftUI
 
 struct SymbiotCard<Content: View>: View {
     let content: Content
-    var accentColor: Color = Colors.primary
+    var accentColor: Color?
+    #if os(iOS)
+    @EnvironmentObject private var colors: ObservableColors
+    #endif
 
-    init(accentColor: Color = Colors.primary, @ViewBuilder content: () -> Content) {
-            self.accentColor = accentColor
-            self.content = content()
-        }
+    init(accentColor: Color? = nil, @ViewBuilder content: () -> Content) {
+        self.accentColor = accentColor
+        self.content = content()
+    }
+    
+    private var effectiveAccentColor: Color {
+        #if os(iOS)
+        return accentColor ?? colors.primary
+        #else
+        return accentColor ?? Colors.primary
+        #endif
+    }
 
     var body: some View {
         content
@@ -23,9 +34,9 @@ struct SymbiotCard<Content: View>: View {
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(accentColor.opacity(0.4), lineWidth: 2)
+                    .stroke(effectiveAccentColor.opacity(0.4), lineWidth: 2)
             )
-            .shadow(color: accentColor.opacity(0.4), radius: 10, x: 0, y: 5)
+            .shadow(color: effectiveAccentColor.opacity(0.4), radius: 10, x: 0, y: 5)
     }
 }
 
