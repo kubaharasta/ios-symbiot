@@ -11,9 +11,20 @@ import SwiftUI
 @Observable
 final class SettingsViewState {
     var allowNotifications: Bool = true
-    var hapticsEnabled: Bool = true
-    var selectedLanguage: String = "English"
-    var selectedColorScheme: String = "Symbiot mood"
+    
+    var hapticsEnabled: Bool = UserDefaults.standard.bool(forKey: "hapticsEnabled") {
+        didSet {
+            UserDefaults.standard.set(hapticsEnabled, forKey: "hapticsEnabled")
+        }
+    }
+    
+    var currentLanguageName: String {
+        let currentLocale = Locale.current
+        let languageCode = currentLocale.language.languageCode?.identifier ?? "en"
+        return currentLocale.localizedString(forLanguageCode: languageCode)?.capitalized ?? "English"
+    }
+    
+    var selectedColorScheme: LocalizedStringResource = "Symbiot mood"
     
     var appVersion: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"

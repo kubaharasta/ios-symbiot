@@ -37,7 +37,7 @@ struct SettingsView: View {
                     
                     // MARK: - GENERAL
                     settingsSection(title: "GENERAL") {
-                        languageMenu
+                        languageRow
                         Divider().background(Colors.Contrast.gray500)
                         colorSchemeMenu
                     }
@@ -49,7 +49,10 @@ struct SettingsView: View {
                     
                     // MARK: - GAME
                     settingsSection(title: "GAME") {
-                        Button(action: { activeOverlay = .resetAR }) {
+                        Button(action: {
+                            activeOverlay = .resetAR
+                            viewModel.hapticsWarning()
+                        }) {
                             settingsRow(icon: "arrow.counterclockwise", title: "Reset AR", showChevron: true)
                         }
                         Divider().background(Colors.Contrast.gray500)
@@ -69,6 +72,7 @@ struct SettingsView: View {
                     
                     // MARK: - ACTIONS
                     Button("Delete all app data") {
+                        viewModel.hapticsWarning()
                         activeOverlay = .deleteConfirmation
                     }
                     .buttonStyle(.secondarySymbiot(color: Colors.Functional.delete))
@@ -85,12 +89,14 @@ struct SettingsView: View {
 // MARK: - UI Components Extension
 private extension SettingsView {
     
-    var languageMenu: some View {
-        Menu {
-            Button("English") { viewModel.updateLanguage("English") }
-            Button("Czech") { viewModel.updateLanguage("Czech") }
-        } label: {
-            settingsRow(icon: "globe.fill", title: "Language", value: viewModel.state.selectedLanguage, showChevron: true)
+    var languageRow: some View {
+        Button(action: { viewModel.openSystemSettings() }) {
+            settingsRow(
+                icon: "globe.fill",
+                title: "Language",
+                value: viewModel.state.currentLanguageName,
+                showChevron: true
+            )
         }
     }
     
@@ -99,26 +105,30 @@ private extension SettingsView {
             Button("Symbiot mood") { viewModel.updateColorScheme("Symbiot mood") }
             Button("Symbiot location") { viewModel.updateColorScheme("Symbiot location") }
         } label: {
-            settingsRow(icon: "paintpalette.fill", title: "Color scheme", value: viewModel.state.selectedColorScheme, showChevron: true)
+            settingsRow(icon: "paintpalette.fill", title: "Color scheme", value: String(localized: viewModel.state.selectedColorScheme), showChevron: true)
         }
     }
     
     var notificationToggles: some View {
         VStack(spacing: 12) {
-            Toggle(isOn: $viewModel.state.allowNotifications) {
+            Toggle(isOn: Binding(
+                get: { viewModel.state.allowNotifications },
+                set: { _ in viewModel.toggleNotifications() }
+            )) {
                 Label("Allow notifications", systemImage: "bell.fill").foregroundColor(.white)
             }
             .tint(primaryColor)
             
             Divider().background(Colors.Contrast.gray500)
             
-            Toggle(isOn: $viewModel.state.hapticsEnabled) {
+            Toggle(isOn: Binding(
+                get: { viewModel.state.hapticsEnabled },
+                set: { _ in viewModel.toggleHaptics() }
+            )) {
                 Label("Haptics", systemImage: "hand.tap.fill").foregroundColor(.white)
             }
             .tint(primaryColor)
         }
-        .sensoryFeedback(.selection, trigger: viewModel.state.allowNotifications)
-        .sensoryFeedback(.selection, trigger: viewModel.state.hapticsEnabled)
     }
     
     @ViewBuilder
@@ -229,5 +239,6 @@ private extension SettingsView {
     NavigationStack {
         SettingsView()
             .preferredColorScheme(.dark)
+            .environmentObject(ObservableColors.shared)
     }
 }

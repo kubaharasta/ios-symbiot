@@ -56,6 +56,9 @@ extension DIContainer {
         register(NotificationManaging.self, cached: true) {
             NotificationManager.shared
         }
+        register(HapticManaging.self, cached: true) {
+            HapticManager()
+        }
         register(WatchConnecting.self, cached: false) {
             WatchConnector(dataManager: DIContainer.shared.resolve())
         }
