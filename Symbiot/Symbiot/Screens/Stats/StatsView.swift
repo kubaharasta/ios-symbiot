@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Combine
+import Charts
 
 struct StatsView: View {
     let onSettingsTap: () -> Void
@@ -28,7 +29,7 @@ struct StatsView: View {
     
     enum StatsTab: String, CaseIterable {
         case environment = "Environment"
-        case stress = "Stress"
+        case history = "History"
         case dna = "DNA"
     }
     
@@ -114,6 +115,14 @@ struct StatsView: View {
                         }
                         .padding(.horizontal)
                         
+                        /* ********** DEBUG button ********** */
+                        Button("DEBUG: force high stress") {
+                            viewModel.debug_forceHighStress()
+                        }
+                        .buttonStyle(.primary(color: Colors.Functional.pink))
+                        .padding(.horizontal)
+                        /* ********************************** */
+                        
                         // Tab navigation
                         HStack(spacing: 0) {
                             ForEach(StatsTab.allCases, id: \.self) { tab in
@@ -142,8 +151,8 @@ struct StatsView: View {
                             switch selectedTab {
                             case .environment:
                                 EnvironmentTabView()
-                            case .stress:
-                                StressTabView()
+                            case .history:
+                                HistoryTabView()
                             case .dna:
                                 DNATabView()
                             }
@@ -352,60 +361,198 @@ struct EnvironmentTabView: View {
     #endif
 }
 
-// MARK: - Stress Tab View
-struct StressTabView: View {
+// MARK: - History Tab View
+struct HistoryTabView: View {
     @Injected private var dataManager: DataManaging
+    @Environment(SymbiotViewModel.self) private var viewModel
+    
+    @State private var snapshots: [StatSnapshotEntity] = []
+    @State private var selectedRange: TimeRange = .day24h
+    @State private var selectedMetric: MetricType = .stress
+    
+    enum TimeRange: String, CaseIterable {
+        case hour1h = "Last 1h"
+        case day24h = "Last 24h"
+        case week = "Last Week"
+        case month = "Last Month"
+        
+        var days: Double {
+            switch self {
+            case .hour1h: return 1.0 / 24.0
+            case .day24h: return 1
+            case .week: return 7
+            case .month: return 30
+            }
+        }
+    }
+    
+    enum MetricType: String, CaseIterable {
+        case stress = "Stress"
+        case hunger = "Hunger"
+        case energy = "Energy"
+        case happiness = "Happiness"
+        case cleanliness = "Cleanliness"
+        
+        var color: Color {
+            switch self {
+            case .stress: return Colors.primary
+            case .hunger: return Colors.Stats.hunger
+            case .energy: return Colors.Stats.energy
+            case .happiness: return Colors.Stats.happiness
+            case .cleanliness: return Colors.Stats.cleanliness
+            }
+        }
+    }
+    
+    private func loadSnapshots() {
+        if let symbiot = dataManager.fetchSymbiot() {
+            let daysToFetch = Int(ceil(selectedRange.days))
+            let allSnapshots = dataManager.getStatSnapshots(lastDays: daysToFetch, for: symbiot)
+            
+            let cutoff = Date().addingTimeInterval(-selectedRange.days * 24 * 3600)
+            self.snapshots = allSnapshots
+                .filter { ($0.timestamp ?? .distantPast) >= cutoff }
+                .sorted { ($0.timestamp ?? .distantPast) < ($1.timestamp ?? .distantPast) }
+        }
+    }
+    
+    private func getValue(for snap: StatSnapshotEntity) -> Double {
+        switch selectedMetric {
+        case .stress: return snap.calculatedStress
+        case .hunger: return snap.hunger
+        case .energy: return snap.energy
+        case .happiness: return snap.happiness
+        case .cleanliness: return snap.cleanliness
+        }
+    }
     
     var body: some View {
         SymbiotCard {
-            VStack(spacing: 16) {
-                Text("Stress Level Over Time")
+            VStack(alignment: .leading, spacing: 16) {
+                Text("History")
                     .font(.headline)
                     .foregroundColor(Colors.Contrast.gray200)
+                    .frame(maxWidth: .infinity, alignment: .center)
                 
-                // Line graph placeholder
-                VStack(alignment: .leading, spacing: 8) {
-                    // Y-axis labels
-                    HStack {
-                        VStack(alignment: .leading, spacing: 40) {
-                            Text("100")
-                            Text("50")
-                            Text("0")
+
+                HStack {
+                    Menu {
+                        ForEach(MetricType.allCases, id: \.self) { metric in
+                            Button(metric.rawValue) {
+                                withAnimation { selectedMetric = metric }
+                            }
                         }
-                        .font(.caption)
-                        .foregroundColor(Colors.Contrast.gray500)
-                        
-                        // Graph area placeholder
-                        Rectangle()
-                            .fill(Color.red.opacity(0.3))
-                            .frame(height: 120)
-                            .overlay(
-                                Text("Stress graph will be implemented here")
-                                    .font(.caption)
-                                    .foregroundColor(Colors.Contrast.gray500)
-                            )
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(selectedMetric.rawValue)
+                                .font(.headline)
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 12, weight: .bold))
+                        }
+                        .foregroundColor(Colors.Contrast.gray200)
                     }
                     
-                    // X-axis labels
-                    HStack {
-                        Spacer()
-                        Text("30. 10.")
-                            .font(.caption)
+                    Spacer()
+                    
+                    Menu {
+                        ForEach(TimeRange.allCases, id: \.self) { range in
+                            Button(range.rawValue) {
+                                withAnimation {
+                                    selectedRange = range
+                                    loadSnapshots()
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(selectedRange.rawValue)
+                                .font(.caption.bold())
+                            Image(systemName: "clock.fill")
+                                .font(.system(size: 10))
+                        }
+                        .foregroundColor(selectedMetric.color)
+                        .padding(.vertical, 4)
+                        .padding(.horizontal, 8)
+                        .background(selectedMetric.color.opacity(0.1))
+                        .clipShape(Capsule())
+                    }
+                }
+                
+                if snapshots.count < 2 {
+                    VStack(spacing: 12) {
+                        Image(systemName: "chart.line.uptrend.xyaxis")
+                            .font(.largeTitle)
                             .foregroundColor(Colors.Contrast.gray500)
-                        Spacer()
-                        Text("9. 11.")
-                            .font(.caption)
+                        Text("Not enough data for \(selectedRange.rawValue.lowercased())")
+                            .font(.subheadline)
                             .foregroundColor(Colors.Contrast.gray500)
-                        Spacer()
-                        Text("19. 11.")
-                            .font(.caption)
-                            .foregroundColor(Colors.Contrast.gray500)
-                        Spacer()
+                    }
+                    .frame(height: 200)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    Chart {
+                        ForEach(snapshots) { snap in
+                            let date = snap.timestamp ?? Date()
+                            let val = getValue(for: snap)
+                            
+                            LineMark(
+                                x: .value("Time", date),
+                                y: .value(selectedMetric.rawValue, val)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(selectedMetric.color)
+                            
+                            AreaMark(
+                                x: .value("Time", date),
+                                y: .value(selectedMetric.rawValue, val)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [selectedMetric.color.opacity(0.3), .clear],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                        }
+                    }
+                    .frame(height: 180)
+                    .chartYScale(domain: 0...100)
+                    .chartXScale(domain: Date().addingTimeInterval(-selectedRange.days * 24 * 3600)...Date())
+                    .chartXAxis {
+                        switch selectedRange {
+                            case .hour1h:
+                                AxisMarks(values: .stride(by: .minute, count: 15)) { value in
+                                    AxisGridLine().foregroundStyle(Colors.Contrast.gray500.opacity(0.1))
+                                    AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute())
+                                }
+                            case .day24h:
+                                AxisMarks(preset: .aligned, values: .stride(by: .hour, count: 6)) { value in
+                                    AxisGridLine().foregroundStyle(Colors.Contrast.gray500.opacity(0.1))
+                                    AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute())
+                                }
+                            case .week, .month:
+                                AxisMarks(values: .stride(by: .day, count: selectedRange == .week ? 1 : 7)) { value in
+                                    AxisGridLine().foregroundStyle(Colors.Contrast.gray500.opacity(0.1))
+                                    AxisValueLabel(format: .dateTime.day().month())
+                                }
+                            }
+                    }
+                    .chartYAxis {
+                        AxisMarks(position: .leading) { _ in
+                            AxisValueLabel()
+                            AxisGridLine().foregroundStyle(Colors.Contrast.gray500.opacity(0.1))
+                        }
                     }
                 }
             }
-            .frame(maxWidth: .infinity)
             .padding()
+        }
+        .onAppear {
+            loadSnapshots()
+        }
+        .onChange(of: viewModel.refreshToken) {
+            loadSnapshots()
         }
     }
 }

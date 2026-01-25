@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct SymbiotApp: App {
+    // Sledování fáze aplikace (active, inactive, background)
+    @Environment(\.scenePhase) private var scenePhase
 
     // ✅ jedna stabilní instance pro Environment
     @State private var symbiotViewModel: SymbiotViewModel
@@ -44,6 +46,16 @@ struct SymbiotApp: App {
                     await requestNotificationPermissions(notificationManager: notificationManager)
                     #endif
                 }
+        }
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if newPhase == .background || newPhase == .inactive {
+                symbiotViewModel.saveToDatabase()
+                print("💾 Aplikace jde do pozadí, stav Symbiota uložen.")
+            }
+            
+            if newPhase == .active {
+                symbiotViewModel.startHeartbeat()
+            }
         }
     }
 

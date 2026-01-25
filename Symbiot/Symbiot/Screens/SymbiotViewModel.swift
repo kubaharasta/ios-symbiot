@@ -57,6 +57,10 @@ class SymbiotViewModel {
     private let sleepHour = 23
     private let wakeHour = 6
     
+    // Saving snapshots ~ every minute
+    private var ticksSinceLastSave: Int = 0
+    private let saveIntervalTicks: Int = 12
+    
     init(dataManager: DataManaging) {
         self.dataManager = dataManager
         loadFromDatabase()
@@ -152,6 +156,13 @@ class SymbiotViewModel {
         
         #endif
         
+        ticksSinceLastSave += 1
+        if ticksSinceLastSave >= saveIntervalTicks {
+            saveToDatabase()
+            ticksSinceLastSave = 0
+            print("💾 Automatický snapshot uložen během heartbeat")
+        }
+        
         updateSleepStateIfNeeded()
 
 
@@ -172,6 +183,9 @@ class SymbiotViewModel {
         
         // Save to disk
         dataManager.saveSymbiot(symbiot)
+        
+        // NEW: create a historical snapshot whenever we persist the current state
+        dataManager.saveStatSnapshot(for: symbiot)
         
         // Update color in database
         #if os(iOS)
@@ -239,6 +253,18 @@ class SymbiotViewModel {
         )
     }
     #endif
+    
+    // DEBUG func to force high stress
+    func debug_forceHighStress() {
+        displayHunger = 0.0
+        displayEnergy = 0.0
+        displayHappiness = 10.0
+        displayCleanliness = 10.0
+        
+        saveToDatabase()
+        forceRefresh()
+        print("⚠️ DEBUG: Stres nastaven na vysokou hodnotu přes statistiky")
+    }
     
     
     enum StatType {

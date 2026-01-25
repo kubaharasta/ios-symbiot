@@ -210,6 +210,8 @@ final class CoreDataManager: DataManaging {
             cleanliness: state.currentCleanliness
         )
         
+        print("📸 Snapshot vytvořen v čase: \(snapshot.timestamp ?? Date())")
+        
         save()
     }
     
