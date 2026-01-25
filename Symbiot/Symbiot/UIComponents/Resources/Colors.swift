@@ -40,6 +40,9 @@ final class ObservableColors: ObservableObject {
     private func updatePrimaryColor() {
         let dataManager: DataManaging = DIContainer.shared.resolve()
         if let symbiot = dataManager.fetchSymbiot() {
+            // getCurrentColor() uses:
+            // - For mood: current happiness (updates everywhere)
+            // - For location: stored appearance color (only updates when saved from AR)
             let newColor = ColorSchemeManager.shared.getCurrentColor(for: symbiot)
             if newColor != primary {
                 primary = newColor

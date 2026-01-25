@@ -107,11 +107,12 @@ struct ARViewContainer: UIViewRepresentable {
                 guard ColorSchemeManager.shared.currentScheme == .location,
                       let symbiot = dataManager.fetchSymbiot() else { return }
                 
-                // Update color based on DNA
+                // Update color based on DNA (only when actively scanning in AR)
                 ColorSchemeManager.shared.updateSymbiotColor(
                     symbiot: symbiot,
                     dataManager: dataManager,
-                    animated: true
+                    animated: true,
+                    useLiveNatureScore: true
                 )
                 
                 // Update creature color immediately

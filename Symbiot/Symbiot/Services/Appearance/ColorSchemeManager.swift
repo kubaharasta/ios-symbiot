@@ -68,7 +68,8 @@ class ColorSchemeManager {
     func updateSymbiotColor(
         symbiot: SymbiotEntity,
         dataManager: DataManaging,
-        animated: Bool = true
+        animated: Bool = true,
+        useLiveNatureScore: Bool = false
     ) {
         guard let state = symbiot.state else { return }
         
@@ -76,12 +77,31 @@ class ColorSchemeManager {
         
         switch currentScheme {
         case .mood:
+            // Mood colors update everywhere when happiness changes
             rgb = MoodColorCalculator.calculateColor(from: state.currentHappiness)
             
         case .location:
             #if os(iOS)
-            let natureScore = EnvironmentScanner.shared.natureScore
-            rgb = calculateLocationColor(from: natureScore)
+            // Location colors only update from live nature score when actively scanning in AR
+            // Otherwise, use stored color or current nature score as fallback
+            if useLiveNatureScore {
+                // Called from AR view during active scanning
+                let natureScore = EnvironmentScanner.shared.natureScore
+                rgb = calculateLocationColor(from: natureScore)
+            } else {
+                // Called from settings or other places - use stored color or current score as initial
+                if let appearance = symbiot.appearance {
+                    rgb = (
+                        red: appearance.primaryColorRed,
+                        green: appearance.primaryColorGreen,
+                        blue: appearance.primaryColorBlue
+                    )
+                } else {
+                    // No stored color yet - use current nature score as initial value
+                    let natureScore = EnvironmentScanner.shared.natureScore
+                    rgb = calculateLocationColor(from: natureScore)
+                }
+            }
             #else
             if let appearance = symbiot.appearance {
                 rgb = (

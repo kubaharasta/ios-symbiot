@@ -135,6 +135,7 @@ class SymbiotViewModel {
         forceRefresh()
         
         // Update color if mood-based scheme is active
+        // Mood colors should update everywhere when happiness changes
         #if os(iOS)
         if ColorSchemeManager.shared.currentScheme == .mood {
             updateColorFromHappiness()
