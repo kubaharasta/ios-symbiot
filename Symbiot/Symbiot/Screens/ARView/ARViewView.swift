@@ -153,8 +153,9 @@ struct ARViewView: View {
                                 .disabled(symbiotViewModel.isSleeping)
 
                             }
-                                                VStack(spacing: 12) {
-                            Text("Debug")
+                            
+                           VStack(spacing: 2) {
+                            /*Text("Debug")
                             
                             // Animation buttons
                             HStack(spacing: 12) {
@@ -191,12 +192,13 @@ struct ARViewView: View {
 
                             }
                             
-                            
+                             */
                         }
+                        //.padding()
+                        //.background(.ultraThinMaterial)
+                        //.cornerRadius(14)
                         .padding()
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(14)
-                        .padding()
+                             
                     }
                 }
             }
