@@ -145,6 +145,9 @@ struct ARViewView: View {
                                         arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
                                         refreshID = UUID()
                                     }
+                                    Button("Choose cosmetic") {
+                                        //TODO: kosmetiky
+                                    }
                                     /*Button("Fetch (přines)") { arViewModel.mode = .fetch }
                                     Button("Walk") { arViewModel.mode = .walkToTap }
                                     Button("Wash") { /* až bude wash mode, přepni sem */ }*/
