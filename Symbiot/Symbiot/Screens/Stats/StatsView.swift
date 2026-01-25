@@ -71,13 +71,6 @@ struct StatsView: View {
                         // Top section: Four small stat cards
                         HStack(spacing: 12) {
                             StatMiniCard(
-                                icon: "bolt.fill",
-                                value: viewModel.displayEnergy,
-                                color: Colors.Stats.energy,
-                                showWarning: viewModel.displayEnergy < 30
-                            )
-                            
-                            StatMiniCard(
                                 icon: "fork.knife",
                                 value: viewModel.displayHunger,
                                 color: Colors.Stats.hunger,
@@ -85,16 +78,23 @@ struct StatsView: View {
                             )
                             
                             StatMiniCard(
-                                icon: "leaf.fill",
-                                value: viewModel.displayCleanliness,
-                                color: Colors.Stats.cleanliness,
+                                icon: "bolt.fill",
+                                value: viewModel.displayEnergy,
+                                color: Colors.Stats.energy,
+                                showWarning: viewModel.displayEnergy < 30
+                            )
+                            
+                            StatMiniCard(
+                                icon: "heart.fill",
+                                value: viewModel.displayHappiness,
+                                color: Colors.Stats.happiness,
                                 showWarning: false
                             )
                             
                             StatMiniCard(
                                 icon: "drop.fill",
-                                value: viewModel.displayHappiness,
-                                color: Colors.Stats.happiness,
+                                value: viewModel.displayCleanliness,
+                                color: Colors.Stats.cleanliness,
                                 showWarning: false
                             )
                         }
@@ -281,52 +281,57 @@ struct EnvironmentTabView: View {
                 Text("Environment Distribution")
                     .font(.headline)
                     .foregroundColor(Colors.Contrast.gray200)
-                
-                // Donut chart
-                ZStack {
-                    // Full circle (city portion)
-                    Circle()
-                        .trim(from: 0, to: 1.0 - natureScore)
-                        .stroke(Color.purple, lineWidth: 20)
-                        .frame(width: 150, height: 150)
-                        .rotationEffect(.degrees(-90))
+                                
+                HStack {
                     
-                    // Nature portion
-                    Circle()
-                        .trim(from: 1.0 - natureScore, to: 1.0)
-                        .stroke(Color.green, lineWidth: 20)
-                        .frame(width: 150, height: 150)
-                        .rotationEffect(.degrees(-90))
+                    let naturePercent = Int(round(natureScore * 100))
+                    let cityPercent = 100 - naturePercent
                     
                     VStack {
-                        Text("CITY")
-                            .font(.caption.bold())
-                            .foregroundColor(.purple)
-                        Text("\(Int((1.0 - natureScore) * 100))%")
+                        Text("\(naturePercent)%")
+                            .font(.title3.bold())
+                            .foregroundColor(Colors.Environment.nature)
+                        Text("NATURE")
+                            .font(.caption2.bold())
+                            .foregroundColor(Colors.Contrast.gray200)
+                    }
+                    
+                    Spacer()
+                    
+                    ZStack {
+                        Circle()
+                            .trim(from: 0, to: CGFloat(1.0 - natureScore))
+                            .stroke(Colors.Environment.city, lineWidth: 20)
+                            .frame(width: 150, height: 150)
+                            .rotationEffect(.degrees(-90))
+                        
+                        Circle()
+                            .trim(from: CGFloat(1.0 - natureScore), to: 1.0)
+                            .stroke(Colors.Environment.nature, lineWidth: 20)
+                            .frame(width: 150, height: 150)
+                            .rotationEffect(.degrees(-90))
+                        
+                        let isNatureDominant = natureScore > 0.5
+                        let dominantTitle = isNatureDominant ? "NATURE" : "CITY"
+                        let dominantColor = isNatureDominant ? Colors.Environment.nature : Colors.Environment.city
+                        
+                        Text(dominantTitle)
                             .font(.title2.bold())
+                            .foregroundColor(dominantColor)
+                    }
+                    
+                    Spacer()
+                    
+                    VStack {
+                        Text("\(cityPercent)%")
+                            .font(.title3.bold())
+                            .foregroundColor(Colors.Environment.city)
+                        Text("CITY")
+                            .font(.caption2.bold())
                             .foregroundColor(Colors.Contrast.gray200)
                     }
                 }
-                
-                HStack(spacing: 20) {
-                    HStack(spacing: 8) {
-                        Circle()
-                            .fill(Color.purple)
-                            .frame(width: 12, height: 12)
-                        Text("CITY")
-                            .font(.subheadline)
-                            .foregroundColor(Colors.Contrast.gray500)
-                    }
-                    
-                    HStack(spacing: 8) {
-                        Circle()
-                            .fill(Color.green)
-                            .frame(width: 12, height: 12)
-                        Text("NATURE")
-                            .font(.subheadline)
-                            .foregroundColor(Colors.Contrast.gray500)
-                    }
-                }
+                .padding(.vertical, 20)
             }
             .frame(maxWidth: .infinity)
             .padding()
@@ -407,6 +412,13 @@ struct StressTabView: View {
 
 // MARK: - DNA Tab View
 struct DNATabView: View {
+    
+    #if os(iOS)
+    @State private var natureScore: Double = EnvironmentScanner.shared.natureScore
+    #else
+    @State private var natureScore: Double = 0.5
+    #endif
+    
     var body: some View {
         SymbiotCard {
             VStack(spacing: 16) {
@@ -414,35 +426,41 @@ struct DNATabView: View {
                     .font(.headline)
                     .foregroundColor(Colors.Contrast.gray200)
                 
-                // DNA helix placeholder
-                ZStack {
-                    // DNA helix visualization placeholder
-                    VStack(spacing: 4) {
-                        ForEach(0..<10) { index in
-                            HStack(spacing: 20) {
-                                Circle()
-                                    .fill(Color.green)
-                                    .frame(width: 8, height: 8)
-                                
-                                Rectangle()
-                                    .fill(Color.gray.opacity(0.3))
-                                    .frame(width: 2, height: 20)
-                                
-                                Circle()
-                                    .fill(Color.orange)
-                                    .frame(width: 8, height: 8)
-                            }
-                        }
+                // DNA helix
+                DNAHelix(natureScore: natureScore)
+                    .padding(.vertical, 20)
+                
+                HStack(spacing: 40) {
+                    
+                    let naturePercent = Int(round(natureScore * 100))
+                    let cityPercent = 100 - naturePercent
+                    
+                    VStack {
+                        Text("\(naturePercent)%")
+                            .font(.title3.bold())
+                            .foregroundColor(Colors.Environment.nature)
+                        Text("NATURE")
+                            .font(.caption2.bold())
+                            .foregroundColor(Colors.Contrast.gray200)
+                    }
+                    
+                    VStack {
+                        Text("\(cityPercent)%")
+                            .font(.title3.bold())
+                            .foregroundColor(Colors.Environment.city)
+                        Text("CITY")
+                            .font(.caption2.bold())
+                            .foregroundColor(Colors.Contrast.gray200)
                     }
                 }
-                .frame(height: 200)
-                
-                Text("DNA visualization will be implemented here")
-                    .font(.caption)
-                    .foregroundColor(Colors.Contrast.gray500)
             }
             .frame(maxWidth: .infinity)
             .padding()
+        }
+        .onAppear {
+            #if os(iOS)
+            natureScore = EnvironmentScanner.shared.natureScore
+            #endif
         }
     }
 }
