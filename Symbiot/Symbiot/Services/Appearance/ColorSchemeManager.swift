@@ -139,6 +139,13 @@ class ColorSchemeManager {
         #if os(iOS)
         NotificationCenter.default.post(name: NSNotification.Name("ColorSchemeChanged"), object: nil)
         #endif
+        
+        #if os(iOS)
+        updateApplicationIcon(
+            happiness: symbiot.state?.currentHappiness ?? 50.0,
+            natureScore: EnvironmentScanner.shared.natureScore
+        )
+        #endif
     }
     
     func getCurrentColor(for symbiot: SymbiotEntity) -> Color {
@@ -164,4 +171,36 @@ class ColorSchemeManager {
             return Color(red: 0.5, green: 0.5, blue: 0.5)
         }
     }
+    
+    func updateApplicationIcon(happiness: Double, natureScore: Double) {
+            #if os(iOS)
+            guard UIApplication.shared.supportsAlternateIcons else { return }
+            
+            let targetIconName: String?
+            
+            if currentScheme == .location {
+                targetIconName = natureScore > 0.5 ? "AppIcon-Nature" : "AppIcon-City"
+            } else {
+                if happiness > 70 {
+                    targetIconName = "AppIcon-Happy"
+                } else if happiness > 40 {
+                    targetIconName = "AppIcon-Neutral"
+                } else {
+                    targetIconName = "AppIcon-Sad"
+                }
+            }
+            
+            if UIApplication.shared.alternateIconName != targetIconName {
+                DispatchQueue.main.async {
+                    UIApplication.shared.setAlternateIconName(targetIconName) { error in
+                        if let error = error {
+                            print("❌ Chyba při změně ikony na \(targetIconName ?? "nil"): \(error.localizedDescription)")
+                        } else {
+                            print("✅ Ikona úspěšně změněna na: \(targetIconName ?? "Primary")")
+                        }
+                    }
+                }
+            }
+            #endif
+        }
 }
