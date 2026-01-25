@@ -1,27 +1,53 @@
-//
-//  SymbiotApp.swift
-//  Symbiot
-//
-//  Created by Michaela Masárová on 15/01/2026.
-//
-
 import SwiftUI
 
 @main
 struct SymbiotApp: App {
-    @Injected private var dataManager: DataManaging
-    
+
+    // ✅ jedna stabilní instance pro Environment
+    @State private var symbiotViewModel: SymbiotViewModel
+
+    // drž si dependency jako uložené konstanty (bez @Injected v App)
+    private let dataManager: DataManaging
     #if os(iOS)
-    @Injected private var notificationManager: NotificationManaging
+    private let notificationManager: NotificationManaging
     #endif
-    
+
     init() {
         _ = DIContainer.shared
-        ensureSymbiotExists()
-        requestNotificationPermissions()
+
+        // ✅ resolve do lokálů (nepoužívá self)
+        let dm: DataManaging = DIContainer.shared.resolve()
+        self.dataManager = dm
+
+        #if os(iOS)
+        let nm: NotificationManaging = DIContainer.shared.resolve()
+        self.notificationManager = nm
+        #endif
+
+        // ✅ init @State přes wrapper
+        _symbiotViewModel = State(initialValue: SymbiotViewModel(dataManager: dm))
     }
-    
-    private func ensureSymbiotExists() {
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .preferredColorScheme(.dark)
+                .environment(symbiotViewModel)
+                #if os(iOS)
+                .environmentObject(ObservableColors.shared)
+                #endif
+                .task {
+                    // ✅ side-effecty až po startu UI
+                    ensureSymbiotExists(dataManager: dataManager)
+
+                    #if os(iOS)
+                    await requestNotificationPermissions(notificationManager: notificationManager)
+                    #endif
+                }
+        }
+    }
+
+    private func ensureSymbiotExists(dataManager: DataManaging) {
         if let symbiot = dataManager.fetchSymbiot() {
             ColorSchemeManager.shared.updateSymbiotColor(
                 symbiot: symbiot,
@@ -33,23 +59,10 @@ struct SymbiotApp: App {
             print("Created initial Symbiot")
         }
     }
-    
+
     #if os(iOS)
-    private func requestNotificationPermissions() {
-        Task {
-            _ = await notificationManager.requestAuthorization()
-        }
+    private func requestNotificationPermissions(notificationManager: NotificationManaging) async {
+        _ = await notificationManager.requestAuthorization()
     }
     #endif
-    
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-                .preferredColorScheme(.dark)
-                .environment(SymbiotViewModel(dataManager: dataManager))
-                #if os(iOS)
-                .environmentObject(ObservableColors.shared)
-                #endif
-        }
-    }
 }

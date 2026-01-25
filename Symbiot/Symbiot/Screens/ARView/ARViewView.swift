@@ -12,6 +12,8 @@ import Combine
 struct ARViewView: View {
     @State private var showActions = false
     
+    
+    
     let onSettingsTap: () -> Void
     @State private var fetchedBallsCount = 0
 
@@ -37,6 +39,7 @@ struct ARViewView: View {
     @State private var lastKnownColor: (red: Double, green: Double, blue: Double)?
     #endif
 
+    
     
     var body: some View {
         NavigationStack {
@@ -105,6 +108,7 @@ struct ARViewView: View {
                             if arViewModel.mode == .fetch {
                                 Button("End fetch") {
                                     increaseStat(.happiness, amount: Double((fetchedBallsCount * 1000) / 100) )
+                                    increaseStat(.energy, amount: Double(-25) )
                                     arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
                                     
                                 }
@@ -117,7 +121,7 @@ struct ARViewView: View {
                                 #endif
                             }
                             else {
-                                Button("Interactions") {
+                                Button(symbiotViewModel.isSleeping ? "😴 Sleeping" : "Interactions") {
                                     showActions.toggle()
                                 }
                                 .padding(.horizontal)
@@ -146,6 +150,7 @@ struct ARViewView: View {
                                     Button("Wash") { /* až bude wash mode, přepni sem */ }*/
                                     Button("Cancel", role: .cancel) { }
                                 }
+                                .disabled(symbiotViewModel.isSleeping)
 
                             }
                                                 VStack(spacing: 12) {
@@ -170,8 +175,8 @@ struct ARViewView: View {
                                 }
                                 
                                 Button("Sleepify") {
-                                    arViewModel.creature?.wakeUp()
-                                    increaseStat(.energy, amount: -10)
+                                    //arViewModel.creature?.wakeUp()
+                                    increaseStat(.energy, amount: -50)
                                 }
                                 Button("Starve") {
                                     increaseStat(.hunger, amount: -50)
@@ -225,6 +230,8 @@ struct ARViewView: View {
                 arViewModel.onFetchCompleted = {
                     fetchedBallsCount += 1
                 }
+                print("👀 env SymbiotViewModel:", ObjectIdentifier(symbiotViewModel))
+
                 
             }
             .onDisappear {
@@ -238,6 +245,21 @@ struct ARViewView: View {
                 #if os(iOS)
                 cancellables.removeAll()
                 #endif
+            }
+            .onChange(of: symbiotViewModel.isSleeping) { _, sleeping in
+                if sleeping {
+                    arViewModel.creature?.sleep()
+                } else {
+                    arViewModel.creature?.wakeUp()
+                }
+            }
+            .onChange(of: arViewModel.creature != nil) { _, _ in
+                // když se creature teprve objeví, aplikuj aktuální stav
+                if symbiotViewModel.isSleeping {
+                    arViewModel.creature?.sleep()
+                } else {
+                    arViewModel.creature?.wakeUp()
+                }
             }
             
             
@@ -305,6 +327,7 @@ struct ARViewView: View {
     }
     #endif
 }
+
 
 #Preview {
     ARViewView(onSettingsTap: { })

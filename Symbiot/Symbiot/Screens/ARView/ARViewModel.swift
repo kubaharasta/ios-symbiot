@@ -13,6 +13,8 @@ import ARKit
 import SwiftUI
 final class ARViewModel: ObservableObject {
     var onFetchCompleted: (() -> Void)?
+    
+    
 
     enum InteractionMode {
         case walkToTap
@@ -34,6 +36,9 @@ final class ARViewModel: ObservableObject {
    private var fetchState: FetchState = .idle
    private enum FetchState { case idle, runningToBall, returningToUser }
 
+
+
+    
    func spawnBall(at worldPos: SIMD3<Float>) {
        guard let arView else { return }
 
@@ -82,6 +87,8 @@ final class ARViewModel: ObservableObject {
     }
     
     private(set) var apples: [Apple] = []
+    
+    
     
     func spawnApples(count: Int = 6,
                      minRadius: Float = 0.25,

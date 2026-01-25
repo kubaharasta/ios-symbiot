@@ -51,12 +51,21 @@ class SymbiotViewModel {
     // Last update timestamp for catch-up
     private var lastTickDate: Date?
     
+    //zzzzzzzz
+    var isSleeping: Bool = false
+
+    private let sleepHour = 23
+    private let wakeHour = 6
+    
     init(dataManager: DataManaging) {
         self.dataManager = dataManager
         loadFromDatabase()
+        print("🧠 SymbiotViewModel init:", ObjectIdentifier(self))
+
     }
     
     func startHeartbeat() {
+        updateSleepStateIfNeeded()
         stopHeartbeat()
         
         timer = Timer.scheduledTimer(withTimeInterval: heartbeatInterval, repeats: true) { [weak self] _ in
@@ -140,7 +149,12 @@ class SymbiotViewModel {
         if ColorSchemeManager.shared.currentScheme == .mood {
             updateColorFromHappiness()
         }
+        
         #endif
+        
+        updateSleepStateIfNeeded()
+
+
     }
     
     func saveToDatabase() {
@@ -192,6 +206,27 @@ class SymbiotViewModel {
     func forceRefresh() {
         refreshToken = UUID()
     }
+    
+    //ZZZ funkce
+    func updateSleepStateIfNeeded(date: Date = Date()) {
+        let hour = Calendar.current.component(.hour, from: date)
+
+        let shouldSleep: Bool
+        if sleepHour > wakeHour {
+            // interval přes půlnoc (23 → 6)
+            shouldSleep = hour >= sleepHour || hour < wakeHour
+        } else {
+            shouldSleep = hour >= sleepHour && hour < wakeHour
+        }
+
+        print("🛌 sleep check | hour=\(hour) sleepHour=\(sleepHour) wakeHour=\(wakeHour) shouldSleep=\(shouldSleep) was=\(isSleeping)")
+
+        if shouldSleep != isSleeping {
+            isSleeping = shouldSleep
+            print("✅ isSleeping changed -> \(isSleeping)")
+        }
+    }
+
     
     #if os(iOS)
     private func updateColorFromHappiness() {

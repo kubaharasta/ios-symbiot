@@ -38,10 +38,14 @@ struct ARViewContainer: UIViewRepresentable {
         viewModel.creature = creature
         viewModel.creatureAnchor = anchor
         
+        
         let tap = UITapGestureRecognizer(target: context.coordinator,
                                                  action: #selector(Coordinator.handleTap(_:)))
                 arView.addGestureRecognizer(tap)
                 context.coordinator.arView = arView
+    
+        
+        
         
         let pan = UIPanGestureRecognizer(target: context.coordinator,
                                          action: #selector(Coordinator.handlePan(_:)))
