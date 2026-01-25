@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct MainScreenView: View {
     let onSettingsTap: () -> Void
@@ -13,17 +14,35 @@ struct MainScreenView: View {
     @Injected private var dataManager: DataManaging
     @State private var isShowingHelp: Bool = false
     @State private var symbiot: SymbiotEntity?
+    #if os(iOS)
+    @State private var cancellables = Set<AnyCancellable>()
+    #endif
     
     private var symbiotUIColor: UIColor {
-        guard let symbiot = symbiot, let appearance = symbiot.appearance else {
-            return UIColor.systemYellow
+        guard let symbiot = symbiot else {
+            return UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
         }
-        return UIColor(
-            red: CGFloat(appearance.primaryColorRed),
-            green: CGFloat(appearance.primaryColorGreen),
-            blue: CGFloat(appearance.primaryColorBlue),
-            alpha: 1.0
-        )
+        
+        #if os(iOS)
+        let color = ColorSchemeManager.shared.getCurrentColor(for: symbiot)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        
+        UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return UIColor(red: red, green: green, blue: blue, alpha: 1.0)
+        #else
+        if let appearance = symbiot.appearance {
+            return UIColor(
+                red: CGFloat(appearance.primaryColorRed),
+                green: CGFloat(appearance.primaryColorGreen),
+                blue: CGFloat(appearance.primaryColorBlue),
+                alpha: 1.0
+            )
+        }
+        return UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
+        #endif
     }
     
     var body: some View {
@@ -125,10 +144,16 @@ struct MainScreenView: View {
             .onAppear {
                 loadSymbiot()
                 viewModel.startHeartbeat()
+                #if os(iOS)
+                setupColorObservers()
+                #endif
             }
             .onDisappear {
                 viewModel.stopHeartbeat()
                 viewModel.saveToDatabase()
+                #if os(iOS)
+                cancellables.removeAll()
+                #endif
             }
         }
     }
@@ -137,6 +162,28 @@ struct MainScreenView: View {
         symbiot = dataManager.fetchSymbiot()
         viewModel.loadFromDatabase()
     }
+    
+    #if os(iOS)
+    private func setupColorObservers() {
+        // Observe nature score changes only (for location scheme)
+        // The color scheme change is already handled in SettingsViewModel
+        let dataManager = self.dataManager
+        EnvironmentScanner.shared.natureScoreSubject
+            .debounce(for: .milliseconds(1000), scheduler: DispatchQueue.main)
+            .sink { [self] (score: Double) in
+                // Only update if location scheme is active
+                guard ColorSchemeManager.shared.currentScheme == .location,
+                      let symbiot = symbiot else { return }
+                
+                ColorSchemeManager.shared.updateSymbiotColor(
+                    symbiot: symbiot,
+                    dataManager: dataManager,
+                    animated: true
+                )
+            }
+            .store(in: &cancellables)
+    }
+    #endif
 }
 
 private struct HelpOverlay: View {

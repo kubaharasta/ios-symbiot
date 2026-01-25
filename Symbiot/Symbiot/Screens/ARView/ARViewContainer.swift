@@ -49,7 +49,66 @@ struct ARViewContainer: UIViewRepresentable {
         arView.addGestureRecognizer(pan)
 
         
-        // Set symbiot color if available
+        // Set symbiot color based on current scheme
+        #if os(iOS)
+        if let symbiot = dataManager.fetchSymbiot() {
+            let color: UIColor
+            if ColorSchemeManager.shared.currentScheme == .location {
+                let natureScore = EnvironmentScanner.shared.natureScore
+                let rgb = ColorSchemeManager.shared.calculateLocationColor(from: natureScore)
+                color = UIColor(
+                    red: CGFloat(rgb.red),
+                    green: CGFloat(rgb.green),
+                    blue: CGFloat(rgb.blue),
+                    alpha: 1.0
+                )
+            } else if let appearance = symbiot.appearance {
+                color = UIColor(
+                    red: CGFloat(appearance.primaryColorRed),
+                    green: CGFloat(appearance.primaryColorGreen),
+                    blue: CGFloat(appearance.primaryColorBlue),
+                    alpha: 1.0
+                )
+            } else {
+                color = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
+            }
+            creature.setColor(color)
+        }
+        
+        // Start environment scanning every 2 seconds
+        context.coordinator.scanTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak arView] _ in
+            guard let frame = arView?.session.currentFrame else { return }
+            EnvironmentScanner.shared.analyze(frame: frame)
+        }
+        
+        // Observe nature score changes and update color when location scheme is active
+        let dataManager = self.dataManager
+        let viewModel = self.viewModel
+        context.coordinator.environmentCancellable = EnvironmentScanner.shared.natureScoreSubject
+            .sink { (score: Double) in
+                guard ColorSchemeManager.shared.currentScheme == .location,
+                      let symbiot = dataManager.fetchSymbiot() else { return }
+                
+                // Update color based on DNA
+                ColorSchemeManager.shared.updateSymbiotColor(
+                    symbiot: symbiot,
+                    dataManager: dataManager,
+                    animated: true
+                )
+                
+                // Update creature color immediately
+                if let creature = viewModel.creature {
+                    let rgb = ColorSchemeManager.shared.calculateLocationColor(from: score)
+                    let color = UIColor(
+                        red: CGFloat(rgb.red),
+                        green: CGFloat(rgb.green),
+                        blue: CGFloat(rgb.blue),
+                        alpha: 1.0
+                    )
+                    creature.setColor(color)
+                }
+            }
+        #else
         if let symbiot = dataManager.fetchSymbiot(),
            let appearance = symbiot.appearance {
             let color = UIColor(
@@ -60,6 +119,7 @@ struct ARViewContainer: UIViewRepresentable {
             )
             creature.setColor(color)
         }
+        #endif
         
         creature.playIdleAnimation()
         
@@ -68,10 +128,34 @@ struct ARViewContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: ARView, context: Context) {
-        // Update creature color if symbiot color changed
-        if let symbiot = dataManager.fetchSymbiot(),
-           let appearance = symbiot.appearance,
-           let creature = viewModel.creature {
+        // Update creature color based on current scheme
+        guard let creature = viewModel.creature,
+              let symbiot = dataManager.fetchSymbiot() else { return }
+        
+        #if os(iOS)
+        let color: UIColor
+        if ColorSchemeManager.shared.currentScheme == .location {
+            let natureScore = EnvironmentScanner.shared.natureScore
+            let rgb = ColorSchemeManager.shared.calculateLocationColor(from: natureScore)
+            color = UIColor(
+                red: CGFloat(rgb.red),
+                green: CGFloat(rgb.green),
+                blue: CGFloat(rgb.blue),
+                alpha: 1.0
+            )
+        } else if let appearance = symbiot.appearance {
+            color = UIColor(
+                red: CGFloat(appearance.primaryColorRed),
+                green: CGFloat(appearance.primaryColorGreen),
+                blue: CGFloat(appearance.primaryColorBlue),
+                alpha: 1.0
+            )
+        } else {
+            color = UIColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
+        }
+        creature.setColor(color)
+        #else
+        if let appearance = symbiot.appearance {
             let color = UIColor(
                 red: CGFloat(appearance.primaryColorRed),
                 green: CGFloat(appearance.primaryColorGreen),
@@ -80,17 +164,30 @@ struct ARViewContainer: UIViewRepresentable {
             )
             creature.setColor(color)
         }
+        #endif
     }
     final class Coordinator: NSObject {
         var parent: ARViewContainer
         weak var arView: ARView?
         
         private var pickupTimer: Timer?
+        #if os(iOS)
+        var scanTimer: Timer?
+        var environmentCancellable: AnyCancellable?
+        #endif
         
         private var lastSpawnTime: CFTimeInterval = 0
 
         init(_ parent: ARViewContainer) {
             self.parent = parent
+        }
+        
+        deinit {
+            pickupTimer?.invalidate()
+            #if os(iOS)
+            scanTimer?.invalidate()
+            environmentCancellable?.cancel()
+            #endif
         }
         
         private func startPickupChecks(duration: TimeInterval) {

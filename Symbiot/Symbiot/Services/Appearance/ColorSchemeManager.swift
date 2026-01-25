@@ -38,6 +38,33 @@ class ColorSchemeManager {
     
     private init() {}
     
+    #if os(iOS)
+    func calculateLocationColor(from natureScore: Double) -> (red: Double, green: Double, blue: Double) {
+        let clampedScore = min(1.0, max(0.0, natureScore))
+        
+        // City color: Purple (RGB: 0.6, 0.2, 0.8)
+        let cityRed: Double = 0.6
+        let cityGreen: Double = 0.2
+        let cityBlue: Double = 0.8
+        
+        // Nature color: Green (RGB: 0.2, 0.8, 0.3)
+        let natureRed: Double = 0.2
+        let natureGreen: Double = 0.8
+        let natureBlue: Double = 0.3
+        
+        // Blend between city and nature
+        let red = cityRed + (natureRed - cityRed) * clampedScore
+        let green = cityGreen + (natureGreen - cityGreen) * clampedScore
+        let blue = cityBlue + (natureBlue - cityBlue) * clampedScore
+        
+        return (
+            red: min(1.0, max(0.0, red)),
+            green: min(1.0, max(0.0, green)),
+            blue: min(1.0, max(0.0, blue))
+        )
+    }
+    #endif
+    
     func updateSymbiotColor(
         symbiot: SymbiotEntity,
         dataManager: DataManaging,
@@ -52,6 +79,10 @@ class ColorSchemeManager {
             rgb = MoodColorCalculator.calculateColor(from: state.currentHappiness)
             
         case .location:
+            #if os(iOS)
+            let natureScore = EnvironmentScanner.shared.natureScore
+            rgb = calculateLocationColor(from: natureScore)
+            #else
             if let appearance = symbiot.appearance {
                 rgb = (
                     red: appearance.primaryColorRed,
@@ -61,6 +92,7 @@ class ColorSchemeManager {
             } else {
                 rgb = (0.5, 0.5, 0.5)
             }
+            #endif
         }
         
         if animated {
@@ -95,6 +127,11 @@ class ColorSchemeManager {
             return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
             
         case .location:
+            #if os(iOS)
+            let natureScore = EnvironmentScanner.shared.natureScore
+            let rgb = calculateLocationColor(from: natureScore)
+            return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
+            #else
             if let appearance = symbiot.appearance {
                 return Color(
                     red: appearance.primaryColorRed,
@@ -103,6 +140,7 @@ class ColorSchemeManager {
                 )
             }
             return Color(red: 0.5, green: 0.5, blue: 0.5)
+            #endif
         }
     }
 }
