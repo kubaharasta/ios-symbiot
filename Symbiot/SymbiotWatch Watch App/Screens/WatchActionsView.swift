@@ -8,6 +8,7 @@
 import SwiftUI
 import WatchConnectivity
 import WatchKit
+import CoreData
 
 struct WatchActionsView: View {
     // Resolve the phone connector as a computed property to ensure it's always fresh
@@ -129,9 +130,14 @@ struct WatchActionsView: View {
         )
         dataManager.saveSymbiot(symbiot)
         
-        // Immediately notify UI to refresh
-        NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
-        print("WatchActionsView: Optimistically updated stats for action '\(action)'")
+        // Refresh the CoreData context to ensure changes are visible
+        dataManager.context.refreshAllObjects()
+        
+        // Immediately notify UI to refresh on main thread
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
+            print("WatchActionsView: Optimistically updated stats for action '\(action)'")
+        }
     }
 }
 

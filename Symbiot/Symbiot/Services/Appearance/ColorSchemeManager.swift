@@ -89,18 +89,10 @@ class ColorSchemeManager {
                 let natureScore = EnvironmentScanner.shared.natureScore
                 rgb = calculateLocationColor(from: natureScore)
             } else {
-                // Called from settings or other places - use stored color or current score as initial
-                if let appearance = symbiot.appearance {
-                    rgb = (
-                        red: appearance.primaryColorRed,
-                        green: appearance.primaryColorGreen,
-                        blue: appearance.primaryColorBlue
-                    )
-                } else {
-                    // No stored color yet - use current nature score as initial value
-                    let natureScore = EnvironmentScanner.shared.natureScore
-                    rgb = calculateLocationColor(from: natureScore)
-                }
+                // Called from settings or other places - always recalculate from current nature score
+                // to ensure the color matches the location scheme, not the previous mood color
+                let natureScore = EnvironmentScanner.shared.natureScore
+                rgb = calculateLocationColor(from: natureScore)
             }
             #else
             if let appearance = symbiot.appearance {
@@ -180,10 +172,15 @@ class ColorSchemeManager {
             guard UIApplication.shared.supportsAlternateIcons else { return }
             
             let targetIconName: String?
+            let scheme = currentScheme
             
-            if currentScheme == .location {
+            print("Updating app icon - Scheme: \(scheme), Happiness: \(happiness), NatureScore: \(natureScore)")
+            
+            if scheme == .location {
                 targetIconName = natureScore > 0.5 ? "AppIcon-Nature" : "AppIcon-City"
+                print("Location scheme - Target icon: \(targetIconName ?? "nil")")
             } else {
+                // Mood scheme
                 if happiness > 70 {
                     targetIconName = "AppIcon-Happy"
                 } else if happiness > 40 {
@@ -191,18 +188,24 @@ class ColorSchemeManager {
                 } else {
                     targetIconName = "AppIcon-Sad"
                 }
+                print("Mood scheme - Target icon: \(targetIconName ?? "nil") based on happiness: \(happiness)")
             }
             
-            if UIApplication.shared.alternateIconName != targetIconName {
+            let currentIcon = UIApplication.shared.alternateIconName
+            print("Current icon: \(currentIcon ?? "default"), Target icon: \(targetIconName ?? "nil")")
+            
+            if currentIcon != targetIconName {
                 DispatchQueue.main.async {
                     UIApplication.shared.setAlternateIconName(targetIconName) { error in
                         if let error = error {
-                            print("Chyba při změně ikony na \(targetIconName ?? "nil"): \(error.localizedDescription)")
+                            print("Error changing icon to \(targetIconName ?? "nil"): \(error.localizedDescription)")
                         } else {
-                            print("Ikona úspěšně změněna na: \(targetIconName ?? "Primary")")
+                            print("Icon successfully changed to: \(targetIconName ?? "Primary")")
                         }
                     }
                 }
+            } else {
+                print("Icon already matches target, no change needed")
             }
             #endif
         }

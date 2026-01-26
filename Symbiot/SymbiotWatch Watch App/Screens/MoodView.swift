@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import CoreData
 
 struct MoodView: View {
     private var dataManager: DataManaging {
@@ -72,8 +73,8 @@ struct MoodView: View {
         .padding(.bottom, 5)
         .onAppear {
             loadSymbiot()
-            // Refresh every 2 seconds to match stats view
-            refreshTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            // Refresh every 1 second to match stats view
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
                 loadSymbiot()
             }
         }
@@ -82,11 +83,16 @@ struct MoodView: View {
             refreshTimer = nil
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("WatchStatsUpdated"))) { _ in
-            loadSymbiot()
+            // Force immediate reload - refresh context first to get latest data
+            DispatchQueue.main.async {
+                self.loadSymbiot()
+            }
         }
     }
     
     private func loadSymbiot() {
+        // Refresh context to get latest changes
+        dataManager.context.refreshAllObjects()
         symbiot = dataManager.fetchSymbiot()
     }
 }

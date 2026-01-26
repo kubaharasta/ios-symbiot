@@ -51,6 +51,23 @@ struct SymbiotApp: App {
             if newPhase == .background || newPhase == .inactive {
                 symbiotViewModel.saveToDatabase()
                 print("Aplikace jde do pozadí, stav Symbiota uložen.")
+                
+                #if os(iOS)
+                // Update app icon when app goes to background (avoids system notification during use)
+                // Ensure we get the latest symbiot data and scheme
+                if let symbiot = dataManager.fetchSymbiot() {
+                    let happiness = symbiot.state?.currentHappiness ?? 50.0
+                    let natureScore = EnvironmentScanner.shared.natureScore
+                    let currentScheme = ColorSchemeManager.shared.currentScheme
+                    
+                    print("App going to background - Updating icon with scheme: \(currentScheme), happiness: \(happiness), natureScore: \(natureScore)")
+                    
+                    ColorSchemeManager.shared.updateApplicationIcon(
+                        happiness: happiness,
+                        natureScore: natureScore
+                    )
+                }
+                #endif
             }
             
             if newPhase == .active {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import CoreData
 
 struct WatchStatsView: View {
     private var dataManager: DataManaging {
@@ -48,8 +49,8 @@ struct WatchStatsView: View {
             loadSymbiot()
             // Request current stats from iPhone when view appears
             phoneConnector.requestStats()
-            // Refresh stats every 2 seconds to show updates
-            refreshTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+            // Refresh stats every 1 second to show updates faster
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
                 loadSymbiot()
             }
         }
@@ -59,12 +60,16 @@ struct WatchStatsView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("WatchStatsUpdated"))) { _ in
             print("WatchStatsView: Received stats update notification, reloading...")
-            // Reload from CoreData - the @State will trigger UI update automatically
-            loadSymbiot()
+            // Force immediate reload - refresh context first to get latest data
+            DispatchQueue.main.async {
+                self.loadSymbiot()
+            }
         }
     }
     
     private func loadSymbiot() {
+        // Refresh context to get latest changes
+        dataManager.context.refreshAllObjects()
         symbiot = dataManager.fetchSymbiot()
     }
 
