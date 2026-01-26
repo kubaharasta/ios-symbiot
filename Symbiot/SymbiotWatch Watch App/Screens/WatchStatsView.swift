@@ -19,7 +19,7 @@ struct WatchStatsView: View {
                 
                 statItem(icon: "fork.knife", name: "Hunger", value: 0.4, color: Colors.Stats.hunger)
                 statItem(icon: "bolt.fill", name: "Energy", value: 0.2, color: Colors.Stats.energy)
-                statItem(icon: "face.smiling.inverse", name: "Happiness", value: 0.8, color: Colors.Stats.happiness)
+                statItem(icon: "heart.fill", name: "Happiness", value: 0.8, color: Colors.Stats.happiness)
                 statItem(icon: "drop.fill", name: "Cleanliness", value: 0.6, color: Colors.Stats.cleanliness)
                 
                 Spacer()
