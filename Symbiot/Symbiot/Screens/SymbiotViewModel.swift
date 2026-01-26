@@ -64,7 +64,7 @@ class SymbiotViewModel {
     init(dataManager: DataManaging) {
         self.dataManager = dataManager
         loadFromDatabase()
-        print("🧠 SymbiotViewModel init:", ObjectIdentifier(self))
+        print("SymbiotViewModel init:", ObjectIdentifier(self))
 
     }
     
@@ -160,7 +160,7 @@ class SymbiotViewModel {
         if ticksSinceLastSave >= saveIntervalTicks {
             saveToDatabase()
             ticksSinceLastSave = 0
-            print("💾 Automatický snapshot uložen během heartbeat")
+            print("Automatický snapshot uložen během heartbeat")
         }
         
         updateSleepStateIfNeeded()
@@ -194,6 +194,10 @@ class SymbiotViewModel {
             dataManager: dataManager,
             animated: false
         )
+        
+        // Send updated stats to watch
+        let watchConnector: WatchConnecting = DIContainer.shared.resolve()
+        watchConnector.sendCurrentStatsToWatch()
         #endif
     }
     
@@ -233,11 +237,11 @@ class SymbiotViewModel {
             shouldSleep = hour >= sleepHour && hour < wakeHour
         }
 
-        print("🛌 sleep check | hour=\(hour) sleepHour=\(sleepHour) wakeHour=\(wakeHour) shouldSleep=\(shouldSleep) was=\(isSleeping)")
+        print("sleep check | hour=\(hour) sleepHour=\(sleepHour) wakeHour=\(wakeHour) shouldSleep=\(shouldSleep) was=\(isSleeping)")
 
         if shouldSleep != isSleeping {
             isSleeping = shouldSleep
-            print("✅ isSleeping changed -> \(isSleeping)")
+            print("isSleeping changed -> \(isSleeping)")
         }
     }
 
@@ -263,7 +267,7 @@ class SymbiotViewModel {
         
         saveToDatabase()
         forceRefresh()
-        print("⚠️ DEBUG: Stres nastaven na vysokou hodnotu přes statistiky")
+        print("DEBUG: Stres nastaven na vysokou hodnotu přes statistiky")
     }
     
     

@@ -8,6 +8,16 @@
 import SwiftUI
 
 struct WatchStatsView: View {
+    private var dataManager: DataManaging {
+        DIContainer.shared.resolve()
+    }
+    private var phoneConnector: PhoneConnecting {
+        DIContainer.shared.resolve()
+    }
+    
+    @State private var symbiot: SymbiotEntity?
+    @State private var refreshTimer: Timer?
+    
     var body: some View {
         ZStack {
             Colors.background.ignoresSafeArea()
@@ -17,15 +27,40 @@ struct WatchStatsView: View {
                     .font(.caption2.bold())
                     .foregroundColor(Colors.Contrast.gray200)
                 
-                statItem(icon: "fork.knife", name: "Hunger", value: 0.4, color: Colors.Stats.hunger)
-                statItem(icon: "bolt.fill", name: "Energy", value: 0.2, color: Colors.Stats.energy)
-                statItem(icon: "heart.fill", name: "Happiness", value: 0.8, color: Colors.Stats.happiness)
-                statItem(icon: "drop.fill", name: "Cleanliness", value: 0.6, color: Colors.Stats.cleanliness)
+                if let state = symbiot?.state {
+                    statItem(icon: "fork.knife", name: "Hunger", value: state.currentHunger / 100.0, color: Colors.Stats.hunger)
+                    statItem(icon: "bolt.fill", name: "Energy", value: state.currentEnergy / 100.0, color: Colors.Stats.energy)
+                    statItem(icon: "heart.fill", name: "Happiness", value: state.currentHappiness / 100.0, color: Colors.Stats.happiness)
+                    statItem(icon: "drop.fill", name: "Cleanliness", value: state.currentCleanliness / 100.0, color: Colors.Stats.cleanliness)
+                } else {
+                    // Fallback to default values if no symbiot loaded
+                    statItem(icon: "fork.knife", name: "Hunger", value: 0.4, color: Colors.Stats.hunger)
+                    statItem(icon: "bolt.fill", name: "Energy", value: 0.2, color: Colors.Stats.energy)
+                    statItem(icon: "heart.fill", name: "Happiness", value: 0.8, color: Colors.Stats.happiness)
+                    statItem(icon: "drop.fill", name: "Cleanliness", value: 0.6, color: Colors.Stats.cleanliness)
+                }
                 
                 Spacer()
             }
             .padding(.horizontal)
         }
+        .onAppear {
+            loadSymbiot()
+            // Request current stats from iPhone when view appears
+            phoneConnector.requestStats()
+            // Refresh stats every 2 seconds to show updates
+            refreshTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { _ in
+                loadSymbiot()
+            }
+        }
+        .onDisappear {
+            refreshTimer?.invalidate()
+            refreshTimer = nil
+        }
+    }
+    
+    private func loadSymbiot() {
+        symbiot = dataManager.fetchSymbiot()
     }
 
     private func statItem(icon: String, name: String, value: Double, color: Color) -> some View {

@@ -242,7 +242,7 @@ struct ARViewView: View {
                 arViewModel.onFetchCompleted = {
                     fetchedBallsCount += 1
                 }
-                print("👀 env SymbiotViewModel:", ObjectIdentifier(symbiotViewModel))
+                print("env SymbiotViewModel:", ObjectIdentifier(symbiotViewModel))
 
                 
             }

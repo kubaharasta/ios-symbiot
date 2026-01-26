@@ -373,11 +373,11 @@ struct ARViewContainer: UIViewRepresentable {
 
                 let d = simd_distance(creaturePos, ball.worldPos)
                 if d < 0.10 {
-                    // ✅ sebrat míček
+                    // sebrat míček
                     pickupBall(ball)
                     parent.viewModel.beginFetchReturnToUser()
 
-                    // ✅ běž zpět k uživateli (kameře)
+                    // běž zpět k uživateli (kameře)
                     if let frame = arView.session.currentFrame {
                         let camT = frame.camera.transform
                         let userPos = SIMD3<Float>(camT.columns.3.x, camT.columns.3.y, camT.columns.3.z)
@@ -416,7 +416,7 @@ struct ARViewContainer: UIViewRepresentable {
             ball.model.position = [0.06, 0.10, 0.06]
             creature.addChild(ball.model)
 
-            // ✅ jediný správný zápis stavu
+            // jediný správný zápis stavu
             parent.viewModel.pickUpBall(ball.model)
         }
         private func dropBallNearCreature() {

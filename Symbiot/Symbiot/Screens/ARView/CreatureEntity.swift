@@ -136,7 +136,7 @@ final class CreatureEntity: Entity {
             materials: [awakeEyeMaterial]
         )
 
-        // ✅ ulož reference
+        // ulož reference
         self.leftEyeEntity = leftEye
         self.rightEyeEntity = rightEye
         self.mouthEntity = mouth
@@ -256,7 +256,7 @@ final class CreatureEntity: Entity {
                 * simd_quatf(angle: -(armSwing * 0.95) + armSwing2, axis: [1, 0, 0])
                 * simd_quatf(angle: -0.06 * sin(self.idleTime * 1.1), axis: [0, 0, 1])
 
-            // ✅ Idle nebude přepisovat pravou ruku během mávání
+            // Idle nebude přepisovat pravou ruku během mávání
             if !self.isWavingRight {
                 self.rightArm.transform = rArmT
             }
@@ -450,7 +450,7 @@ extension CreatureEntity {
                 * simd_quatf(angle: angleZ, axis: [0, 0, 1])
                 * simd_quatf(angle: angleX, axis: [1, 0, 0])
 
-            // ✅ tohle je hlavní – tady se ruka reálně nastaví
+            // tohle je hlavní – tady se ruka reálně nastaví
             self.rightArm.transform = tr
 
             if t >= 1.0 {
@@ -698,7 +698,7 @@ extension CreatureEntity {
         guard !isSleeping else { return }
         isSleeping = true
 
-        // ✅ oči jako "víčka" = aktuální barva tvora
+        // oči jako "víčka" = aktuální barva tvora
         let eyelidColor = currentTint.withAlphaComponent(0.98)
         sleepEyeMaterial = SimpleMaterial(color: eyelidColor, roughness: 0.25, isMetallic: false)
 

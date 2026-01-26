@@ -168,7 +168,7 @@ final class ARViewModel: ObservableObject {
     
     var onApplePicked: (() -> Void)?
     
-    // ✅ zavolej během chůze (nebo po tapu opakovaně)
+    // zavolej během chůze (nebo po tapu opakovaně)
     func checkApplePickup(threshold: Float = 0.06) {
         guard let creatureAnchor else { return }
         
@@ -184,7 +184,7 @@ final class ARViewModel: ObservableObject {
                 apples[i].anchor.removeFromParent()
                 apples.remove(at: i)
                 
-                // ✅ NOTIFIKACE O SEBRÁNÍ
+                // NOTIFIKACE O SEBRÁNÍ
                 onApplePicked?()
                 
             }

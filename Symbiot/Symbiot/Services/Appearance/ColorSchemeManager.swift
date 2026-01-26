@@ -197,9 +197,9 @@ class ColorSchemeManager {
                 DispatchQueue.main.async {
                     UIApplication.shared.setAlternateIconName(targetIconName) { error in
                         if let error = error {
-                            print("❌ Chyba při změně ikony na \(targetIconName ?? "nil"): \(error.localizedDescription)")
+                            print("Chyba při změně ikony na \(targetIconName ?? "nil"): \(error.localizedDescription)")
                         } else {
-                            print("✅ Ikona úspěšně změněna na: \(targetIconName ?? "Primary")")
+                            print("Ikona úspěšně změněna na: \(targetIconName ?? "Primary")")
                         }
                     }
                 }

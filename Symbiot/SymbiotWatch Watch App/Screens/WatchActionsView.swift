@@ -6,8 +6,16 @@
 //
 
 import SwiftUI
+import WatchConnectivity
 
 struct WatchActionsView: View {
+    // Resolve the phone connector explicitly instead of using @Injected
+    private let phoneConnector: PhoneConnecting
+    
+    init(phoneConnector: PhoneConnecting = DIContainer.shared.resolve()) {
+        self.phoneConnector = phoneConnector
+    }
+    
     var body: some View {
         ZStack {
             Colors.background.ignoresSafeArea()
@@ -20,12 +28,34 @@ struct WatchActionsView: View {
                 }
                 
                 HStack(spacing: 30) {
-                    actionCircle(icon: "fork.knife", label: "Feed", color: Colors.Stats.hunger)
-                    actionCircle(icon: "figure.australian.football", label: "Play", color: Colors.Stats.energy)
+                    Button {
+                        sendAction("feed")
+                    } label: {
+                        actionCircle(icon: "fork.knife", label: "Feed", color: Colors.Stats.hunger)
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Button {
+                        sendAction("play")
+                    } label: {
+                        actionCircle(icon: "figure.australian.football", label: "Play", color: Colors.Stats.energy)
+                    }
+                    .buttonStyle(.plain)
                 }
                 HStack(spacing: 30) {
-                    actionCircle(icon: "hand.raised.fill", label: "Pet", color: Colors.Stats.happiness)
-                    actionCircle(icon: "drop.fill", label: "Wash", color: Colors.Stats.cleanliness)
+                    Button {
+                        sendAction("pet")
+                    } label: {
+                        actionCircle(icon: "hand.raised.fill", label: "Pet", color: Colors.Stats.happiness)
+                    }
+                    .buttonStyle(.plain)
+                    
+                    Button {
+                        sendAction("wash")
+                    } label: {
+                        actionCircle(icon: "drop.fill", label: "Wash", color: Colors.Stats.cleanliness)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -44,6 +74,10 @@ struct WatchActionsView: View {
             
             Text(label).font(.system(size: 10)).foregroundColor(Colors.Contrast.gray200)
         }
+    }
+    
+    private func sendAction(_ action: String) {
+        phoneConnector.sendAction(action)
     }
 }
 

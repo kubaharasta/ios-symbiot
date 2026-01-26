@@ -210,7 +210,7 @@ final class CoreDataManager: DataManaging {
             cleanliness: state.currentCleanliness
         )
         
-        print("📸 Snapshot vytvořen v čase: \(snapshot.timestamp ?? Date())")
+        print("Snapshot vytvořen v čase: \(snapshot.timestamp ?? Date())")
         
         save()
     }
@@ -259,9 +259,9 @@ final class CoreDataManager: DataManaging {
             do {
                 try context.execute(batchDeleteRequest)
                 try context.save()
-                print("🗑️ Deleted all instances of \(entityName)")
+                print("Deleted all instances of \(entityName)")
             } catch {
-                print("❌ Error deleting \(entityName): \(error.localizedDescription)")
+                print("Error deleting \(entityName): \(error.localizedDescription)")
             }
         }
         

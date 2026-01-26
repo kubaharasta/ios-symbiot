@@ -13,6 +13,7 @@ final class DIContainer: ObservableObject {
 
     private var resolvers = [String: Resolver]()
     private var cache = [String: Any]()
+    private var shouldCache = Set<String>()
 
     static let shared = DIContainer()
 
@@ -23,26 +24,36 @@ final class DIContainer: ObservableObject {
     func register<T, R>(_ type: T.Type, cached: Bool = false, service: @escaping () -> R) {
         let key = String(reflecting: type)
         resolvers[key] = service
-
+        
         if cached {
-            cache[key] = service()
+            shouldCache.insert(key)
         }
     }
 
     func resolve<T>() -> T {
         let key = String(reflecting: T.self)
 
+        // Check cache first
         if let cachedService = cache[key] as? T {
-            print("🥣 Resolving cached instance of \(T.self).")
+            print("Resolving cached instance of \(T.self).")
             return cachedService
         }
 
-        if let resolver = resolvers[key], let service = resolver() as? T {
-            print("🥣 Resolving new instance of \(T.self).")
-            return service
+        // Create instance from resolver
+        if let resolver = resolvers[key] {
+            if let service = resolver() as? T {
+                // Cache if this service is marked as cached
+                if shouldCache.contains(key) {
+                    cache[key] = service
+                    print("Resolving and caching new instance of \(T.self).")
+                } else {
+                    print("Resolving new instance of \(T.self).")
+                }
+                return service
+            }
         }
 
-        fatalError("🥣 \(key) has not been registered.")
+        fatalError("\(key) has not been registered.")
     }
 }
 
@@ -59,13 +70,13 @@ extension DIContainer {
         register(HapticManaging.self, cached: true) {
             HapticManager()
         }
-        register(WatchConnecting.self, cached: false) {
+        register(WatchConnecting.self, cached: true) {
             WatchConnector(dataManager: DIContainer.shared.resolve())
         }
         #endif
 
         #if os(watchOS)
-        register(PhoneConnecting.self, cached: false) {
+        register(PhoneConnecting.self, cached: true) {
             PhoneConnector(dataManager: DIContainer.shared.resolve())
         }
         #endif

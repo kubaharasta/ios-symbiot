@@ -5,7 +5,7 @@ struct SymbiotApp: App {
     // Sledování fáze aplikace (active, inactive, background)
     @Environment(\.scenePhase) private var scenePhase
 
-    // ✅ jedna stabilní instance pro Environment
+    // jedna stabilní instance pro Environment
     @State private var symbiotViewModel: SymbiotViewModel
 
     // drž si dependency jako uložené konstanty (bez @Injected v App)
@@ -17,7 +17,7 @@ struct SymbiotApp: App {
     init() {
         _ = DIContainer.shared
 
-        // ✅ resolve do lokálů (nepoužívá self)
+        // resolve do lokálů (nepoužívá self)
         let dm: DataManaging = DIContainer.shared.resolve()
         self.dataManager = dm
 
@@ -26,7 +26,7 @@ struct SymbiotApp: App {
         self.notificationManager = nm
         #endif
 
-        // ✅ init @State přes wrapper
+        // init @State přes wrapper
         _symbiotViewModel = State(initialValue: SymbiotViewModel(dataManager: dm))
     }
 
@@ -39,7 +39,7 @@ struct SymbiotApp: App {
                 .environmentObject(ObservableColors.shared)
                 #endif
                 .task {
-                    // ✅ side-effecty až po startu UI
+                    // side-effecty až po startu UI
                     ensureSymbiotExists(dataManager: dataManager)
 
                     #if os(iOS)
@@ -50,7 +50,7 @@ struct SymbiotApp: App {
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .background || newPhase == .inactive {
                 symbiotViewModel.saveToDatabase()
-                print("💾 Aplikace jde do pozadí, stav Symbiota uložen.")
+                print("Aplikace jde do pozadí, stav Symbiota uložen.")
             }
             
             if newPhase == .active {
