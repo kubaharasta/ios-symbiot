@@ -67,6 +67,14 @@ final class NotificationManager: NotificationManaging {
     }
     
     private func scheduleNotification(identifier: String, title: String, body: String, delay: TimeInterval) {
+        
+        let isNotificationsEnabled = UserDefaults.standard.bool(forKey: "allowNotifications")
+        
+        guard isNotificationsEnabled else {
+            print("🔕 Notifikace jsou v nastavení Symbiota vypnuty.")
+            return
+        }
+        
         // Ensure delay is at least 1 second (UNTimeIntervalNotificationTrigger requires > 0)
         let safeDelay = max(1.0, delay)
         
@@ -99,6 +107,15 @@ final class NotificationManager: NotificationManaging {
         cancelNotification(identifier: NotificationIdentifier.hungerWarning)
         cancelNotification(identifier: NotificationIdentifier.hungerCritical)
     }
+    
+    func sendConfirmationNotification() {
+        scheduleNotification(
+            identifier: "symbiot.settings.confirmation",
+            title: "Notifications Active",
+            body: "Your Symbiot can now reach out to you!",
+            delay: 5.0
+        )
+    }
 }
 #else
 final class NotificationManager: NotificationManaging {
@@ -110,3 +127,5 @@ final class NotificationManager: NotificationManaging {
     func cancelHungerNotifications() {}
 }
 #endif
+
+

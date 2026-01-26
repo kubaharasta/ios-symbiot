@@ -12,4 +12,5 @@ protocol NotificationManaging {
     func scheduleHungerNotification(for hungerLevel: Double, previousHunger: Double?)
     func cancelAllNotifications()
     func cancelHungerNotifications()
+    func sendConfirmationNotification()
 }

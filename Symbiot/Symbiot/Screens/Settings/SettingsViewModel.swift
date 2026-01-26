@@ -14,11 +14,13 @@ class SettingsViewModel {
     private let colorSchemeManager = ColorSchemeManager.shared
     private let dataManager: DataManaging
     private let hapticManager: HapticManaging
+    private let notificationManager: NotificationManaging
     
     init() {
         self.state = SettingsViewState()
         self.dataManager = DIContainer.shared.resolve()
         self.hapticManager = DIContainer.shared.resolve()
+        self.notificationManager = DIContainer.shared.resolve()
         
         syncColorSchemeFromManager()
     }
@@ -57,10 +59,20 @@ class SettingsViewModel {
     @MainActor
     func toggleNotifications() {
         state.allowNotifications.toggle()
+            
+        if state.allowNotifications {
+            Task {
+                let granted = await notificationManager.requestAuthorization()
+                
+                if granted {
+                    notificationManager.sendConfirmationNotification()
+                    // Objeví se po 5 sekundách, pokud je aplikace zavřená anebo na ploše, takhle spíš jen na ukázku
+                }
+            }
+        } else {
+            notificationManager.cancelAllNotifications()
+        }
         
-        // TODO: turn off/on notifications
-        
-        // TODO: haptics is always on here ?
         if state.hapticsEnabled {
             hapticsSelection()
         }

@@ -10,7 +10,11 @@ import SwiftUI
 
 @Observable
 final class SettingsViewState {
-    var allowNotifications: Bool = true
+    var allowNotifications: Bool = UserDefaults.standard.object(forKey: "allowNotifications") as? Bool ?? true {
+        didSet {
+            UserDefaults.standard.set(allowNotifications, forKey: "allowNotifications")
+        }
+    }
     
     var hapticsEnabled: Bool = UserDefaults.standard.bool(forKey: "hapticsEnabled") {
         didSet {
