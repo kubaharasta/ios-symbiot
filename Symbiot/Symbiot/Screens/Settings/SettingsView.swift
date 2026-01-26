@@ -71,7 +71,7 @@ struct SettingsView: View {
                     }
                     
                     // MARK: - ACTIONS
-                    Button("Delete all app data") {
+                    Button("Delete history") {
                         viewModel.hapticsWarning()
                         activeOverlay = .deleteConfirmation
                     }
@@ -143,7 +143,7 @@ private extension SettingsView {
         }
     }
     
-    var overlayTitle: String {
+    var overlayTitle: LocalizedStringResource {
         switch activeOverlay {
         case .backup: return "Backup"
         case .terms: return "Terms"
@@ -157,7 +157,7 @@ private extension SettingsView {
     var overlayContent: some View {
         switch activeOverlay {
         case .deleteConfirmation:
-            Text("This action will wipe all your progress. This cannot be undone.")
+            Text("This action will wipe all your history. This cannot be undone.")
                 .font(.subheadline)
                 .foregroundColor(Colors.Contrast.gray200)
                 .multilineTextAlignment(.center)
@@ -174,7 +174,7 @@ private extension SettingsView {
             .buttonStyle(.secondarySymbiot)
             
         case .resetAR:
-            Text("This will remove Symbiot from his current position in the real world. You will need to scan your surroundings again.")
+            Text("This will remove Symbiot from his current position in the real world.")
                 .font(.subheadline)
                 .foregroundColor(Colors.Contrast.gray200)
                 .multilineTextAlignment(.center)

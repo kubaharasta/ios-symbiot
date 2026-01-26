@@ -249,6 +249,25 @@ final class CoreDataManager: DataManaging {
         }
     }
     
+    func deleteData() {
+        let entities = ["StatSnapshotEntity"] // teď jen historie
+        
+        entities.forEach { entityName in
+            let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entityName)
+            let batchDeleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+            
+            do {
+                try context.execute(batchDeleteRequest)
+                try context.save()
+                print("🗑️ Deleted all instances of \(entityName)")
+            } catch {
+                print("❌ Error deleting \(entityName): \(error.localizedDescription)")
+            }
+        }
+        
+        context.reset()
+    }
+    
     // MARK: - Private Helpers
     
     #if os(iOS)

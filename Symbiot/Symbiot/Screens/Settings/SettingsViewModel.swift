@@ -94,15 +94,23 @@ class SettingsViewModel {
     @MainActor
     func resetAR() {
         hapticsWarning()
-        print("TODO: Resetting AR Session and Anchors...")
-        // TODO: reset AR
+        
+        // Resetujeme uloženou pozici a typ prostředí v Core Data
+        if let symbiot = dataManager.fetchSymbiot(), let appearance = symbiot.appearance {
+            appearance.lastEnvironmentCheckAt = nil
+            dataManager.saveSymbiot(symbiot)
+        }
+        
+        // Odeslání signálu do ARView, aby odstranil kotvy a restartoval session
+        NotificationCenter.default.post(name: NSNotification.Name("ResetARSession"), object: nil)
+        
+        print("🚀 AR Session reset signal sent.")
     }
     
     @MainActor
     func deleteAllData() {
         hapticsWarning()
-        print("TODO: Wiping Core Data and UserDefaults...")
-        // TODO: delete all data
+        dataManager.deleteData()
     }
     
     @MainActor

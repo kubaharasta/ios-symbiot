@@ -36,4 +36,6 @@ protocol DataManaging {
     func getStatSnapshots(lastDays days: Int, for symbiot: SymbiotEntity) -> [StatSnapshotEntity]
     func getStressLevels(lastDays days: Int, for symbiot: SymbiotEntity) -> [Double]
     func cleanupOldSnapshots(keepDays: Int)
+    
+    func deleteData()
 }

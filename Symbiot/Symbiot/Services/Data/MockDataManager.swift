@@ -74,4 +74,29 @@ final class MockDataManager: DataManaging {
     func getStatSnapshots(lastDays days: Int, for symbiot: SymbiotEntity) -> [StatSnapshotEntity] { return [] }
 
     func cleanupOldSnapshots(keepDays: Int) {}
+    
+    func deleteData() {
+        // self.symbiot = nil
+        
+        let entityNames = ["StatSnapshotEntity"]
+        
+        for entityName in entityNames {
+            let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: entityName)
+            let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+            
+            do {
+                try container.persistentStoreCoordinator.execute(deleteRequest, with: context)
+            } catch {
+                let fetch = NSFetchRequest<NSManagedObject>(entityName: entityName)
+                if let objects = try? context.fetch(fetch) {
+                    for object in objects {
+                        context.delete(object)
+                    }
+                }
+            }
+        }
+        
+        try? context.save()
+        context.reset()
+    }
 }

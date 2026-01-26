@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SettingsOverlay<Content: View>: View {
     @Binding var isPresented: Bool
-    let title: String
+    let title: LocalizedStringResource
     @ViewBuilder let content: Content
     #if os(iOS)
     @EnvironmentObject private var colors: ObservableColors
@@ -32,7 +32,7 @@ struct SettingsOverlay<Content: View>: View {
                 
                 VStack(spacing: 0) {
                     HStack {
-                        Text(title.uppercased())
+                        Text(String(localized: title).uppercased())
                             .font(.headline.bold())
                             .tracking(1)
                             .foregroundColor(primaryColor)

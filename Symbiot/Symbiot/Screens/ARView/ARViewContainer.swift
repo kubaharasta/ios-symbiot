@@ -23,6 +23,9 @@ struct ARViewContainer: UIViewRepresentable {
         let arView = ARView(frame: .zero)
         
         viewModel.arView = arView
+        
+        context.coordinator.arView = arView
+        context.coordinator.setupResetObserver()
 
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
@@ -243,6 +246,50 @@ struct ARViewContainer: UIViewRepresentable {
             #endif
         }
         
+        func setupResetObserver() {
+            NotificationCenter.default.removeObserver(self, name: NSNotification.Name("ResetARSession"), object: nil)
+            
+            NotificationCenter.default.addObserver(
+                forName: NSNotification.Name("ResetARSession"),
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                guard let self = self, let arView = self.arView else { return }
+                                
+                // 1. Reset Session a scény
+                let config = ARWorldTrackingConfiguration()
+                config.planeDetection = [.horizontal]
+                arView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+                arView.scene.anchors.removeAll()
+                
+                // 2. Re-inicializace symbiota
+                let anchor = AnchorEntity(world: .zero)
+                let creature = CreatureEntity()
+                
+                // Načtení a aplikace stávající barvy
+                if let symbiot = self.parent.dataManager.fetchSymbiot(),
+                   let appearance = symbiot.appearance {
+                    let color = UIColor(
+                        red: CGFloat(appearance.primaryColorRed),
+                        green: CGFloat(appearance.primaryColorGreen),
+                        blue: CGFloat(appearance.primaryColorBlue),
+                        alpha: 1.0
+                    )
+                    creature.setColor(color)
+                }
+                
+                creature.position = [0, 0.1, 0]
+                anchor.addChild(creature)
+                arView.scene.addAnchor(anchor)
+                
+                // 3. Update ViewModelu
+                self.parent.viewModel.creature = creature
+                self.parent.viewModel.creatureAnchor = anchor
+                
+                creature.playIdleAnimation()
+            }
+        }
+        
         private func startPickupChecks(duration: TimeInterval) {
             pickupTimer?.invalidate()
 
@@ -396,7 +443,7 @@ struct ARViewContainer: UIViewRepresentable {
 
         
         @objc func handlePan(_ sender: UIPanGestureRecognizer) {
-            guard let arView else { return }
+            guard arView != nil else { return }
 
             // throttling: ne každou mikro-změnu, ať to nelaguje
             let now = CACurrentMediaTime()
