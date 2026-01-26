@@ -7,12 +7,19 @@
 
 import SwiftUI
 import WatchConnectivity
+import WatchKit
 
 struct WatchActionsView: View {
     // Resolve the phone connector as a computed property to ensure it's always fresh
     private var phoneConnector: PhoneConnecting {
         DIContainer.shared.resolve()
     }
+    
+    private var dataManager: DataManaging {
+        DIContainer.shared.resolve()
+    }
+    
+    @AppStorage("watchHapticsEnabled") private var hapticsEnabled = true
     
     var body: some View {
         ZStack {
@@ -76,7 +83,55 @@ struct WatchActionsView: View {
     
     private func sendAction(_ action: String) {
         print("WatchActionsView: Button tapped for action '\(action)'")
+        
+        // Play haptic feedback if enabled
+        if hapticsEnabled {
+            WKInterfaceDevice.current().play(.click)
+        }
+        
+        // Optimistically update stats immediately for instant feedback
+        updateStatsOptimistically(action: action)
+        
+        // Send action to iPhone (which will send back the real updated stats)
         phoneConnector.sendAction(action)
+    }
+    
+    private func updateStatsOptimistically(action: String) {
+        guard let symbiot = dataManager.fetchSymbiot(),
+              let state = symbiot.state else {
+            return
+        }
+        
+        var newHunger: Double? = nil
+        var newHappiness: Double? = nil
+        var newCleanliness: Double? = nil
+        
+        switch action {
+        case "feed":
+            newHunger = min(100.0, state.currentHunger + 20.0)
+        case "play":
+            newHappiness = min(100.0, state.currentHappiness + 15.0)
+        case "pet":
+            newHappiness = min(100.0, state.currentHappiness + 10.0)
+        case "wash":
+            newCleanliness = min(100.0, state.currentCleanliness + 20.0)
+        default:
+            return
+        }
+        
+        // Update stats optimistically
+        dataManager.updateSymbiotStats(
+            symbiot,
+            hunger: newHunger,
+            energy: nil,
+            happiness: newHappiness,
+            cleanliness: newCleanliness
+        )
+        dataManager.saveSymbiot(symbiot)
+        
+        // Immediately notify UI to refresh
+        NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
+        print("WatchActionsView: Optimistically updated stats for action '\(action)'")
     }
 }
 

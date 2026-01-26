@@ -98,11 +98,9 @@ class PhoneConnector: NSObject, WCSessionDelegate, PhoneConnecting {
                     
                     print("Updated watch symbiot stats - hunger=\(hunger), energy=\(energy), happiness=\(happiness), cleanliness=\(cleanliness)")
                     
-                    // Notify UI to refresh on main thread
-                    DispatchQueue.main.async {
-                        NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
-                        print("Posted WatchStatsUpdated notification")
-                    }
+                    // Notify UI to refresh immediately (we're already on MainActor)
+                    NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
+                    print("Posted WatchStatsUpdated notification")
                 } else {
                     print("Failed to create or fetch symbiot on watch")
                 }

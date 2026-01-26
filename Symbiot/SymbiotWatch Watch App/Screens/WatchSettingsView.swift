@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct WatchSettingsView: View {
-    @State private var notifications = true
-    @State private var haptics = true
+    @AppStorage("watchNotificationsEnabled") private var notifications = true
+    @AppStorage("watchHapticsEnabled") private var haptics = true
     
     var body: some View {
         ZStack {
