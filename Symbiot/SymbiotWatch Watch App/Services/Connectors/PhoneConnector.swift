@@ -4,7 +4,7 @@
 //
 //  Created by Jakub Harašta on 22.01.2026.
 //
-
+import SwiftUI
 import WatchConnectivity
 
 class PhoneConnector: NSObject, WCSessionDelegate, PhoneConnecting {
@@ -31,8 +31,20 @@ class PhoneConnector: NSObject, WCSessionDelegate, PhoneConnecting {
     }
     
     func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
-        
         print("📩 Message from iPhone: \(message)")
+        
+        // Expect RGB components of the current symbiot color from iPhone
+        if let red = message["symbiotColorRed"] as? Double,
+           let green = message["symbiotColorGreen"] as? Double,
+           let blue = message["symbiotColorBlue"] as? Double {
+            Task { @MainActor in
+                WatchObservableColors.shared.primary = Color(
+                    red: red,
+                    green: green,
+                    blue: blue
+                )
+            }
+        }
     }
     
 }

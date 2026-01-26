@@ -60,14 +60,29 @@ final class ObservableColors: ObservableObject {
 }
 #endif
 
+#if os(watchOS)
+/// Simple observable holder for the primary accent color on watchOS.
+/// Updated via WatchConnectivity messages from the iPhone.
+@MainActor
+final class WatchObservableColors: ObservableObject {
+    static let shared = WatchObservableColors()
+    
+    @Published var primary: Color = Color("Primary")
+    
+    private init() {}
+}
+#endif
+
 enum Colors {
     static let background = Color("Background")
     
     // Dynamic color from symbiot, falls back to asset color
-    // On iOS, use ObservableColors.shared.primary for reactive updates
+    // On iOS/watchOS, use observable singletons for reactive updates
     static var primary: Color {
         #if os(iOS)
         return ObservableColors.shared.primary
+        #elseif os(watchOS)
+        return WatchObservableColors.shared.primary
         #else
         return Color("Primary")
         #endif

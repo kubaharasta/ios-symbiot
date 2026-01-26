@@ -14,25 +14,34 @@ struct WatchSettingsView: View {
     var body: some View {
         ZStack {
             Colors.background.ignoresSafeArea()
-            List {
-                Section(header: Text("Settings")) {
+            
+            VStack(spacing: 10) {
+                HStack {
+                    Text("Settings")
+                        .font(.caption2.bold())
+                        .foregroundColor(Colors.Contrast.gray200)
+                    Spacer()
+                }
+                
+                VStack(spacing: 8) {
                     Toggle("Notifications", isOn: $notifications)
                         .tint(Colors.primary)
                     
                     Toggle("Haptics", isOn: $haptics)
                         .tint(Colors.primary)
                 }
+                .padding(8)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Colors.primary.opacity(0.6), lineWidth: 1.5)
+                )
+                .shadow(color: Colors.primary.opacity(0.6), radius: 8)
                 
-                Button(action: {}) {
-                    HStack {
-                        Text("Sync with iPhone")
-                        Spacer()
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                    }
-                }
-                .foregroundColor(Colors.primary)
+                Spacer()
             }
-            .listStyle(.carousel)
+            .padding(.horizontal)
         }
     }
 }

@@ -135,12 +135,15 @@ class ColorSchemeManager {
             )
         }
         
-        // Notify ObservableColors of color change
         #if os(iOS)
+        // Notify iOS UI that the primary color changed
         NotificationCenter.default.post(name: NSNotification.Name("ColorSchemeChanged"), object: nil)
-        #endif
         
-        #if os(iOS)
+        // Send the new primary color to Apple Watch so its UI can react as well
+        let watchConnector: WatchConnecting = DIContainer.shared.resolve()
+        watchConnector.sendPrimaryColor(red: rgb.red, green: rgb.green, blue: rgb.blue)
+        
+        // Update app icon based on scheme
         updateApplicationIcon(
             happiness: symbiot.state?.currentHappiness ?? 50.0,
             natureScore: EnvironmentScanner.shared.natureScore
