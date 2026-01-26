@@ -23,6 +23,10 @@ class EnvironmentScanner {
         }
     }
     
+    /// Controls whether ML results are allowed to change the DNA.
+    /// This will be turned on only while the AR screen is actively visible.
+    var isScanningEnabled: Bool = false
+    
     // Combine publisher for observing nature score changes
     let natureScoreSubject = CurrentValueSubject<Double, Never>(0.5)
     
@@ -37,6 +41,11 @@ class EnvironmentScanner {
     }
     
     func analyze(frame: ARFrame) {
+        // Safety: even if someone keeps calling this (e.g. an AR view still
+        // exists in memory), we only let it affect DNA when explicitly enabled
+        // from the AR screen.
+        guard isScanningEnabled else { return }
+        
         let buffer = frame.capturedImage
         
         let request = VNClassifyImageRequest { [weak self] request, error in
@@ -104,6 +113,18 @@ class EnvironmentScanner {
             natureScore = saved
             natureScoreSubject.send(natureScore)
         }
+    }
+    
+    // MARK: - Public control from UI
+    
+    /// Call from the AR screen's `onAppear` when the user actually enters AR.
+    func startScanning() {
+        isScanningEnabled = true
+    }
+    
+    /// Call from the AR screen's `onDisappear` when the user leaves AR.
+    func stopScanning() {
+        isScanningEnabled = false
     }
 }
 #endif

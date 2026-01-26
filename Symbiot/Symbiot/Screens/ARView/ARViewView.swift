@@ -121,7 +121,7 @@ struct ARViewView: View {
                                 #endif
                             }
                             else {
-                                Button(symbiotViewModel.isSleeping ? "😴 Sleeping" : "Interactions") {
+                                Button(symbiotViewModel.isSleeping ? " Sleeping" : "Interactions") {
                                     showActions.toggle()
                                 }
                                 .padding(.horizontal)
@@ -216,11 +216,18 @@ struct ARViewView: View {
             .onAppear {
                 loadSymbiot()
                 symbiotViewModel.startHeartbeat()
+                
+                //  Allow environment DNA to change only while AR screen is visible
+                #if os(iOS)
+                if ColorSchemeManager.shared.currentScheme == .location {
+                    EnvironmentScanner.shared.startScanning()
+                }
+                #endif
                 #if os(iOS)
                 setupColorObserver()
                 #endif
 
-                // ✅ propojení AR → staty
+                //  propojení AR → staty
                 arViewModel.onApplePicked = {
                     increaseStatNoRefresh(.hunger, amount: 15)
                     addedFood += 15
@@ -242,6 +249,10 @@ struct ARViewView: View {
             .onDisappear {
                 symbiotViewModel.stopHeartbeat()
                 symbiotViewModel.saveToDatabase()
+                #if os(iOS)
+                // Stop ML-based DNA updates as soon as user leaves AR
+                EnvironmentScanner.shared.stopScanning()
+                #endif
                 addedFood = 0
                 addedClean = 0
                 addedEnergy = 0
