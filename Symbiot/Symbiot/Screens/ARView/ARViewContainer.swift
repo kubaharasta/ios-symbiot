@@ -12,6 +12,8 @@ import Combine
 
 struct ARViewContainer: UIViewRepresentable {
 
+    @Environment(SymbiotViewModel.self) private var symbiotViewModel
+    
     @ObservedObject var viewModel: ARViewModel
     @Injected private var dataManager: DataManaging
     
@@ -415,6 +417,8 @@ struct ARViewContainer: UIViewRepresentable {
             ball.model.removeFromParent()
             ball.model.position = [0.06, 0.10, 0.06]
             creature.addChild(ball.model)
+            
+            parent.symbiotViewModel.hapticsSelection()
 
             // jediný správný zápis stavu
             parent.viewModel.pickUpBall(ball.model)

@@ -8,10 +8,13 @@
 import Foundation
 import SwiftUI
 import Combine
+import CoreHaptics
 
 @MainActor
 @Observable
 class SymbiotViewModel {
+    
+    private let hapticManager: HapticManaging
     // Transient display values (updated in real-time)
     var displayHunger: Double = 50.0
     var displayEnergy: Double = 50.0
@@ -62,6 +65,7 @@ class SymbiotViewModel {
     private let saveIntervalTicks: Int = 12
     
     init(dataManager: DataManaging) {
+        self.hapticManager = DIContainer.shared.resolve()
         self.dataManager = dataManager
         loadFromDatabase()
         print("SymbiotViewModel init:", ObjectIdentifier(self))
@@ -161,6 +165,11 @@ class SymbiotViewModel {
         lastTickDate = Date()
         forceRefresh()
         
+        // ✅ Pokud je symbiot ve stresu, občas "cukne" haptikou (vibrace jednou za minutu/save)
+        if ticksSinceLastSave == 0 && (displayHunger < 10 || displayEnergy < 10) {
+            hapticsWarning()
+        }
+        
         // Update color if mood-based scheme is active
         // Mood colors should update everywhere when happiness changes
         #if os(iOS)
@@ -227,6 +236,21 @@ class SymbiotViewModel {
             displayCleanliness = max(0.0, min(100.0, displayCleanliness + amount))
         }
         
+        let newValue: Double
+        switch stat {
+            case .hunger: newValue = displayHunger
+            case .energy: newValue = displayEnergy
+            case .happiness: newValue = displayHappiness
+            case .cleanliness: newValue = displayCleanliness
+        }
+                
+        if newValue == 100.0 {
+            print("🎉 SUCCESS HAPTIKA!")
+            hapticsSuccess()
+        } else if amount > 0 {
+            hapticsSelection()
+        }
+        
         // Immediately save stat changes
         saveToDatabase()
         loadFromDatabase() // Reload to sync with CoreData
@@ -287,5 +311,23 @@ class SymbiotViewModel {
     
     enum StatType {
         case hunger, energy, happiness, cleanliness
+    }
+}
+
+extension SymbiotViewModel {
+    // haptics feedback
+    @MainActor
+    func hapticsWarning() {
+        hapticManager.playWarning()
+    }
+    
+    @MainActor
+    func hapticsSelection() {
+        hapticManager.playSelection()
+    }
+    
+    @MainActor
+    func hapticsSuccess() {
+        hapticManager.playSuccess()
     }
 }

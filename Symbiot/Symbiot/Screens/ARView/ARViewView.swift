@@ -107,6 +107,7 @@ struct ARViewView: View {
                         Spacer()
                             if arViewModel.mode == .fetch {
                                 Button("End fetch") {
+                                    symbiotViewModel.hapticsSelection()
                                     increaseStat(.happiness, amount: Double((fetchedBallsCount * 1000) / 100) )
                                     increaseStat(.energy, amount: Double(-25) )
                                     arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
@@ -122,6 +123,7 @@ struct ARViewView: View {
                             }
                             else {
                                 Button(symbiotViewModel.isSleeping ? " Sleeping" : "Interactions") {
+                                    symbiotViewModel.hapticsSelection()
                                     showActions.toggle()
                                 }
                                 .padding(.horizontal)
@@ -137,17 +139,22 @@ struct ARViewView: View {
                                     titleVisibility: .visible
                                 ) {
                                     Button("Drop food") {
+                                        symbiotViewModel.hapticsSelection()
                                         arViewModel.clearApples()
                                         arViewModel.spawnApples()
                                         
                                     }
                                     Button("Play fetch") {
+                                        symbiotViewModel.hapticsSelection()
                                         arViewModel.mode = (arViewModel.mode == .fetch) ? .walkToTap : .fetch
                                         refreshID = UUID()
                                     }
+                                    /*
+                                     // asi nebude potřeba
                                     Button("Choose cosmetic") {
-                                        //TODO: kosmetiky
+                                        
                                     }
+                                     */
                                     /*Button("Fetch (přines)") { arViewModel.mode = .fetch }
                                     Button("Walk") { arViewModel.mode = .walkToTap }
                                     Button("Wash") { /* až bude wash mode, přepni sem */ }*/
@@ -210,12 +217,13 @@ struct ARViewView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Settings") {
                         onSettingsTap()
+                        symbiotViewModel.hapticsSelection()
                     }
                 }
             }
             .onAppear {
                 loadSymbiot()
-                symbiotViewModel.startHeartbeat()
+                // symbiotViewModel.startHeartbeat() // to už je řešeno v SymbiotApp
                 
                 //  Allow environment DNA to change only while AR screen is visible
                 #if os(iOS)
@@ -247,8 +255,8 @@ struct ARViewView: View {
                 
             }
             .onDisappear {
-                symbiotViewModel.stopHeartbeat()
-                symbiotViewModel.saveToDatabase()
+                // symbiotViewModel.stopHeartbeat() // to už je řešeno v SymbiotApp
+                // symbiotViewModel.saveToDatabase() // tohle taky
                 #if os(iOS)
                 // Stop ML-based DNA updates as soon as user leaves AR
                 EnvironmentScanner.shared.stopScanning()

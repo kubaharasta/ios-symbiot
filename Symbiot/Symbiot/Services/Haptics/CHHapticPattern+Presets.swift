@@ -17,15 +17,17 @@ extension CHHapticPattern {
     }
 
     static var success: CHHapticPattern? {
-        let event1 = CHHapticEvent(eventType: .hapticTransient, parameters: [
-            CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.8),
-            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
-        ], relativeTime: 0)
-        let event2 = CHHapticEvent(eventType: .hapticTransient, parameters: [
+        let transient = CHHapticEvent(eventType: .hapticTransient, parameters: [
             CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
-            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.8)
-        ], relativeTime: 0.1)
-        return try? CHHapticPattern(events: [event1, event2], parameters: [])
+            CHHapticEventParameter(parameterID: .hapticSharpness, value: 1.0)
+        ], relativeTime: 0)
+
+        let continuous = CHHapticEvent(eventType: .hapticContinuous, parameters: [
+            CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
+            CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
+        ], relativeTime: 0.1, duration: 0.2) // 0.2s dlouhé zahučení po úvodním kliku
+
+        return try? CHHapticPattern(events: [transient, continuous], parameters: [])
     }
     
     static var warning: CHHapticPattern? {

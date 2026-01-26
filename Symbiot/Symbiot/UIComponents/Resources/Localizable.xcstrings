@@ -5,7 +5,14 @@
 
     },
     " Sleeping" : {
-
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spánek"
+          }
+        }
+      }
     },
     "%@ (%lld%%)" : {
       "comment" : "A label displaying the current stress level and its percentage. The first argument is the stress level as a string. The second argument is the stress level as a percentage.",
@@ -125,9 +132,6 @@
           }
         }
       }
-    },
-    "Choose cosmetic" : {
-
     },
     "Choose interaction" : {
       "localizations" : {

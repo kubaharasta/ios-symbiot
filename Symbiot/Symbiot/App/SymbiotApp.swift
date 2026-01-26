@@ -49,6 +49,7 @@ struct SymbiotApp: App {
     }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .background || newPhase == .inactive {
+                symbiotViewModel.stopHeartbeat()
                 symbiotViewModel.saveToDatabase()
                 print("Aplikace jde do pozadí, stav Symbiota uložen.")
                 

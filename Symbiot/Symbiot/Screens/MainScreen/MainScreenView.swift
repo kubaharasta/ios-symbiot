@@ -18,7 +18,6 @@ struct MainScreenView: View {
     @EnvironmentObject private var colors: ObservableColors
     @State private var cancellables = Set<AnyCancellable>()
     #endif
-    @Environment(SymbiotViewModel.self) private var symbiotViewModel
     
     private var primaryColor: Color {
         #if os(iOS)
@@ -76,7 +75,7 @@ struct MainScreenView: View {
                             .shadow(color: primaryColor.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
-                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: symbiotViewModel.isSleeping)
+                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: viewModel.isSleeping)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                                 .padding(.zero)
                             
@@ -84,6 +83,7 @@ struct MainScreenView: View {
                             Button {
                                 withAnimation(.easeOut(duration: 0.2)) {
                                     isShowingHelp = true
+                                    viewModel.hapticsSelection()
                                 }
                             } label: {
                                 Image(systemName: "info")
@@ -153,13 +153,13 @@ struct MainScreenView: View {
             }
             .onAppear {
                 loadSymbiot()
-                viewModel.startHeartbeat()
+                // viewModel.startHeartbeat() // to už je řešeno v SymbiotApp
                 #if os(iOS)
                 setupColorObservers()
                 #endif
             }
             .onDisappear {
-                viewModel.stopHeartbeat()
+                // viewModel.stopHeartbeat() // to už je řešeno v SymbiotApp
                 viewModel.saveToDatabase()
                 #if os(iOS)
                 cancellables.removeAll()
@@ -190,6 +190,8 @@ private struct HelpOverlay: View {
     #if os(iOS)
     @EnvironmentObject private var colors: ObservableColors
     
+    @Environment(SymbiotViewModel.self) private var viewModel
+    
     private var primaryColor: Color {
         return colors.primary
     }
@@ -219,7 +221,10 @@ private struct HelpOverlay: View {
                     Spacer()
                     
                     Button {
-                        withAnimation(.easeOut(duration: 0.2)) { isPresented = false }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            isPresented = false
+                            viewModel.hapticsSelection()
+                        }
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 14, weight: .bold))

@@ -129,6 +129,7 @@ struct StatsView: View {
                                 Button {
                                     withAnimation {
                                         selectedTab = tab
+                                        viewModel.hapticsSelection()
                                     }
                                 } label: {
                                     Text(tab.rawValue)
@@ -439,7 +440,10 @@ struct HistoryTabView: View {
                     Menu {
                         ForEach(MetricType.allCases, id: \.self) { metric in
                             Button(metric.rawValue) {
-                                withAnimation { selectedMetric = metric }
+                                withAnimation {
+                                    selectedMetric = metric
+                                    viewModel.hapticsSelection()
+                                }
                             }
                         }
                     } label: {
@@ -459,6 +463,7 @@ struct HistoryTabView: View {
                             Button(range.rawValue) {
                                 withAnimation {
                                     selectedRange = range
+                                    viewModel.hapticsSelection()
                                     loadSnapshots()
                                 }
                             }
