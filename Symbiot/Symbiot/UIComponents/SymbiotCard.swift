@@ -15,9 +15,9 @@ struct SymbiotCard<Content: View>: View {
     #endif
 
     init(accentColor: Color? = nil, @ViewBuilder content: () -> Content) {
-        self.accentColor = accentColor
-        self.content = content()
-    }
+            self.accentColor = accentColor
+            self.content = content()
+        }
     
     private var effectiveAccentColor: Color {
         #if os(iOS)

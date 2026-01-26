@@ -43,6 +43,13 @@ class PhoneConnector: NSObject, WCSessionDelegate, PhoneConnecting {
         handleIncomingData(message)
     }
     
+    func session(_ session: WCSession, didReceiveMessage message: [String : Any], replyHandler: @escaping ([String : Any]) -> Void) {
+        print("Message from iPhone (with reply handler): \(message)")
+        handleIncomingData(message)
+        // Send an empty reply to acknowledge receipt
+        replyHandler([:])
+    }
+    
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String : Any]) {
         print("Application context from iPhone: \(applicationContext)")
         handleIncomingData(applicationContext)
@@ -85,7 +92,17 @@ class PhoneConnector: NSObject, WCSessionDelegate, PhoneConnecting {
                         happiness: happiness,
                         cleanliness: cleanliness
                     )
-                    print("Updated watch symbiot stats")
+                    
+                    // Explicitly save to ensure data is persisted
+                    self.dataManager.saveSymbiot(symbiot)
+                    
+                    print("Updated watch symbiot stats - hunger=\(hunger), energy=\(energy), happiness=\(happiness), cleanliness=\(cleanliness)")
+                    
+                    // Notify UI to refresh on main thread
+                    DispatchQueue.main.async {
+                        NotificationCenter.default.post(name: NSNotification.Name("WatchStatsUpdated"), object: nil)
+                        print("Posted WatchStatsUpdated notification")
+                    }
                 } else {
                     print("Failed to create or fetch symbiot on watch")
                 }

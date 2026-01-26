@@ -95,9 +95,15 @@ class WatchConnector: NSObject, WCSessionDelegate, WatchConnecting {
     // MARK: - Private helpers
     
     private func handleWatchAction(named action: String) {
+        print("WatchConnector: Received action '\(action)' from watch")
         DispatchQueue.main.async {
             guard let symbiot = self.dataManager.fetchSymbiot(),
-                  let state = symbiot.state else { return }
+                  let state = symbiot.state else {
+                print("WatchConnector: Cannot handle action - no symbiot or state found")
+                return
+            }
+            
+            print("WatchConnector: Current stats - hunger=\(state.currentHunger), happiness=\(state.currentHappiness), cleanliness=\(state.currentCleanliness)")
             
             var newHunger: Double? = nil
             var newHappiness: Double? = nil
@@ -106,13 +112,18 @@ class WatchConnector: NSObject, WCSessionDelegate, WatchConnecting {
             switch action {
             case "feed":
                 newHunger = min(100.0, state.currentHunger + 20.0)
+                print("WatchConnector: Feed action - hunger will be \(newHunger ?? 0)")
             case "play":
                 newHappiness = min(100.0, state.currentHappiness + 15.0)
+                print("WatchConnector: Play action - happiness will be \(newHappiness ?? 0)")
             case "pet":
                 newHappiness = min(100.0, state.currentHappiness + 10.0)
+                print("WatchConnector: Pet action - happiness will be \(newHappiness ?? 0)")
             case "wash":
                 newCleanliness = min(100.0, state.currentCleanliness + 20.0)
+                print("WatchConnector: Wash action - cleanliness will be \(newCleanliness ?? 0)")
             default:
+                print("WatchConnector: Unknown action '\(action)'")
                 return
             }
             
@@ -123,6 +134,13 @@ class WatchConnector: NSObject, WCSessionDelegate, WatchConnecting {
                 happiness: newHappiness,
                 cleanliness: newCleanliness
             )
+            
+            print("WatchConnector: Stats updated in CoreData")
+            
+            // Notify ViewModel to reload from CoreData (post on main thread)
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: NSNotification.Name("SymbiotStatsUpdatedFromWatch"), object: nil)
+            }
             
             // Send updated stats back to watch so it can update its UI
             self.sendStatsToWatch(
@@ -159,10 +177,23 @@ class WatchConnector: NSObject, WCSessionDelegate, WatchConnecting {
         ]
         
         if session.isReachable {
-            session.sendMessage(message, replyHandler: nil, errorHandler: { error in
-                print("Failed to send stats to watch: \(error.localizedDescription)")
+            print("Watch is reachable, sending stats via message...")
+            session.sendMessage(message, replyHandler: { reply in
+                print("Watch replied to stats message: \(reply)")
+            }, errorHandler: { [weak self] error in
+                print("Failed to send stats to watch via message: \(error.localizedDescription), falling back to application context")
+                // Fall back to application context if message fails
+                guard let self = self else { return }
+                do {
+                    try self.session.updateApplicationContext(message)
+                    print("Stats sent to watch via application context (fallback)")
+                } catch {
+                    print("Failed to update application context with stats: \(error.localizedDescription)")
+                }
             })
+            print("Stats message sent to watch")
         } else {
+            print("Watch is not reachable, sending stats via application context...")
             do {
                 try session.updateApplicationContext(message)
                 print("Stats sent to watch via application context")

@@ -13,7 +13,7 @@ struct SymbiotApp: App {
     #if os(iOS)
     private let notificationManager: NotificationManaging
     #endif
-
+    
     init() {
         _ = DIContainer.shared
 
@@ -29,7 +29,7 @@ struct SymbiotApp: App {
         // init @State přes wrapper
         _symbiotViewModel = State(initialValue: SymbiotViewModel(dataManager: dm))
     }
-
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -45,8 +45,8 @@ struct SymbiotApp: App {
                     #if os(iOS)
                     await requestNotificationPermissions(notificationManager: notificationManager)
                     #endif
-                }
         }
+    }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .background || newPhase == .inactive {
                 symbiotViewModel.saveToDatabase()

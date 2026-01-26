@@ -57,6 +57,11 @@ struct WatchStatsView: View {
             refreshTimer?.invalidate()
             refreshTimer = nil
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("WatchStatsUpdated"))) { _ in
+            print("WatchStatsView: Received stats update notification, reloading...")
+            // Reload from CoreData - the @State will trigger UI update automatically
+            loadSymbiot()
+        }
     }
     
     private func loadSymbiot() {

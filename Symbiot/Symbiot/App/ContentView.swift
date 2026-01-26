@@ -34,7 +34,7 @@ struct ContentView: View {
                     .tabItem {
                         Label("Stats", systemImage: "chart.bar")
                     }
-            }
+                }
             #if os(iOS)
             .tint(colors.primary)
             #else
@@ -58,7 +58,7 @@ struct ContentView: View {
                         }
                     }
             }
-        }
+            }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if newPhase == .background || newPhase == .inactive {
                 symbiotViewModel.saveToDatabase()

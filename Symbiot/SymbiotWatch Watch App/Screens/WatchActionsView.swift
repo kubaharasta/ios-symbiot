@@ -9,11 +9,9 @@ import SwiftUI
 import WatchConnectivity
 
 struct WatchActionsView: View {
-    // Resolve the phone connector explicitly instead of using @Injected
-    private let phoneConnector: PhoneConnecting
-    
-    init(phoneConnector: PhoneConnecting = DIContainer.shared.resolve()) {
-        self.phoneConnector = phoneConnector
+    // Resolve the phone connector as a computed property to ensure it's always fresh
+    private var phoneConnector: PhoneConnecting {
+        DIContainer.shared.resolve()
     }
     
     var body: some View {
@@ -77,6 +75,7 @@ struct WatchActionsView: View {
     }
     
     private func sendAction(_ action: String) {
+        print("WatchActionsView: Button tapped for action '\(action)'")
         phoneConnector.sendAction(action)
     }
 }

@@ -65,7 +65,21 @@ class SymbiotViewModel {
         self.dataManager = dataManager
         loadFromDatabase()
         print("SymbiotViewModel init:", ObjectIdentifier(self))
-
+        
+        // Listen for stats updates from watch
+        NotificationCenter.default.addObserver(
+            forName: NSNotification.Name("SymbiotStatsUpdatedFromWatch"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.loadFromDatabase()
+            self?.forceRefresh()
+            print("SymbiotViewModel: Reloaded stats from CoreData after watch action")
+        }
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
     
     func startHeartbeat() {
