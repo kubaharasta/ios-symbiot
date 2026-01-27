@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
     " Sleeping" : {
       "localizations" : {
         "cs" : {
@@ -48,17 +45,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "• Potáhnutím otáčejte • Přiblížením nebo oddálením prstů měňte velikost • Dvojitým poklepáním obnovte do původního stavu"
-          }
-        }
-      }
-    },
-    "😴 Sleeping" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "😴 Spánek"
           }
         }
       }
@@ -172,9 +158,6 @@
           }
         }
       }
-    },
-    "DEBUG: force high stress" : {
-
     },
     "Delete history" : {
       "localizations" : {

@@ -115,14 +115,6 @@ struct StatsView: View {
                         }
                         .padding(.horizontal)
                         
-                        /* ********** DEBUG button ********** */
-                        Button("DEBUG: force high stress") {
-                            viewModel.debug_forceHighStress()
-                        }
-                        .buttonStyle(.primary(color: Colors.Functional.pink))
-                        .padding(.horizontal)
-                        /* ********************************** */
-                        
                         // Tab navigation
                         HStack(spacing: 0) {
                             ForEach(StatsTab.allCases, id: \.self) { tab in
@@ -564,7 +556,9 @@ struct HistoryTabView: View {
 
 // MARK: - DNA Tab View
 struct DNATabView: View {
-    
+
+    @Environment(SymbiotViewModel.self) private var viewModel
+
     #if os(iOS)
     @State private var natureScore: Double = EnvironmentScanner.shared.natureScore
     #else
@@ -581,6 +575,10 @@ struct DNATabView: View {
                 // DNA helix
                 DNAHelix(natureScore: natureScore)
                     .padding(.vertical, 20)
+                    .onTapGesture(count: 3) {
+                        viewModel.debug_forceHighStress()
+                        viewModel.hapticsWarning()
+                    }
                 
                 HStack(spacing: 40) {
                     

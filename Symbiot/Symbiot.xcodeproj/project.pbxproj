@@ -25,20 +25,6 @@
 			remoteGlobalIDString = 86CDCF6E2F19179C009C81E7;
 			remoteInfo = Symbiot;
 		};
-		B3EE65FB2F22BD210004C1D1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 86CDCF672F19179C009C81E7 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B3EE65ED2F22BD1F0004C1D1;
-			remoteInfo = "SymbiotWatch Watch App";
-		};
-		B3EE66052F22BD210004C1D1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 86CDCF672F19179C009C81E7 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B3EE65ED2F22BD1F0004C1D1;
-			remoteInfo = "SymbiotWatch Watch App";
-		};
 		B3EE660C2F22BD210004C1D1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 86CDCF672F19179C009C81E7 /* Project object */;
@@ -67,8 +53,6 @@
 		86CDCF7C2F19179D009C81E7 /* SymbiotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SymbiotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		86CDCF862F19179D009C81E7 /* SymbiotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SymbiotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B3EE65EE2F22BD1F0004C1D1 /* SymbiotWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SymbiotWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B3EE65FA2F22BD210004C1D1 /* SymbiotWatch Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SymbiotWatch Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B3EE66042F22BD210004C1D1 /* SymbiotWatch Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SymbiotWatch Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -112,16 +96,6 @@
 			path = "SymbiotWatch Watch App";
 			sourceTree = "<group>";
 		};
-		B3EE65FD2F22BD210004C1D1 /* SymbiotWatch Watch AppTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "SymbiotWatch Watch AppTests";
-			sourceTree = "<group>";
-		};
-		B3EE66072F22BD210004C1D1 /* SymbiotWatch Watch AppUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "SymbiotWatch Watch AppUITests";
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -153,20 +127,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B3EE65F72F22BD210004C1D1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B3EE66012F22BD210004C1D1 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -177,8 +137,6 @@
 				86CDCF7F2F19179D009C81E7 /* SymbiotTests */,
 				86CDCF892F19179D009C81E7 /* SymbiotUITests */,
 				B3EE65EF2F22BD1F0004C1D1 /* SymbiotWatch Watch App */,
-				B3EE65FD2F22BD210004C1D1 /* SymbiotWatch Watch AppTests */,
-				B3EE66072F22BD210004C1D1 /* SymbiotWatch Watch AppUITests */,
 				86CDCF702F19179C009C81E7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -190,8 +148,6 @@
 				86CDCF7C2F19179D009C81E7 /* SymbiotTests.xctest */,
 				86CDCF862F19179D009C81E7 /* SymbiotUITests.xctest */,
 				B3EE65EE2F22BD1F0004C1D1 /* SymbiotWatch Watch App.app */,
-				B3EE65FA2F22BD210004C1D1 /* SymbiotWatch Watch AppTests.xctest */,
-				B3EE66042F22BD210004C1D1 /* SymbiotWatch Watch AppUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -291,52 +247,6 @@
 			productReference = B3EE65EE2F22BD1F0004C1D1 /* SymbiotWatch Watch App.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B3EE65F92F22BD210004C1D1 /* SymbiotWatch Watch AppTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = B3EE66172F22BD210004C1D1 /* Build configuration list for PBXNativeTarget "SymbiotWatch Watch AppTests" */;
-			buildPhases = (
-				B3EE65F62F22BD210004C1D1 /* Sources */,
-				B3EE65F72F22BD210004C1D1 /* Frameworks */,
-				B3EE65F82F22BD210004C1D1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				B3EE65FC2F22BD210004C1D1 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				B3EE65FD2F22BD210004C1D1 /* SymbiotWatch Watch AppTests */,
-			);
-			name = "SymbiotWatch Watch AppTests";
-			packageProductDependencies = (
-			);
-			productName = "SymbiotWatch Watch AppTests";
-			productReference = B3EE65FA2F22BD210004C1D1 /* SymbiotWatch Watch AppTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		B3EE66032F22BD210004C1D1 /* SymbiotWatch Watch AppUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = B3EE66182F22BD210004C1D1 /* Build configuration list for PBXNativeTarget "SymbiotWatch Watch AppUITests" */;
-			buildPhases = (
-				B3EE66002F22BD210004C1D1 /* Sources */,
-				B3EE66012F22BD210004C1D1 /* Frameworks */,
-				B3EE66022F22BD210004C1D1 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				B3EE66062F22BD210004C1D1 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				B3EE66072F22BD210004C1D1 /* SymbiotWatch Watch AppUITests */,
-			);
-			name = "SymbiotWatch Watch AppUITests";
-			packageProductDependencies = (
-			);
-			productName = "SymbiotWatch Watch AppUITests";
-			productReference = B3EE66042F22BD210004C1D1 /* SymbiotWatch Watch AppUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -361,14 +271,6 @@
 					B3EE65ED2F22BD1F0004C1D1 = {
 						CreatedOnToolsVersion = 26.0;
 					};
-					B3EE65F92F22BD210004C1D1 = {
-						CreatedOnToolsVersion = 26.0;
-						TestTargetID = B3EE65ED2F22BD1F0004C1D1;
-					};
-					B3EE66032F22BD210004C1D1 = {
-						CreatedOnToolsVersion = 26.0;
-						TestTargetID = B3EE65ED2F22BD1F0004C1D1;
-					};
 				};
 			};
 			buildConfigurationList = 86CDCF6A2F19179C009C81E7 /* Build configuration list for PBXProject "Symbiot" */;
@@ -390,8 +292,6 @@
 				86CDCF7B2F19179D009C81E7 /* SymbiotTests */,
 				86CDCF852F19179D009C81E7 /* SymbiotUITests */,
 				B3EE65ED2F22BD1F0004C1D1 /* SymbiotWatch Watch App */,
-				B3EE65F92F22BD210004C1D1 /* SymbiotWatch Watch AppTests */,
-				B3EE66032F22BD210004C1D1 /* SymbiotWatch Watch AppUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -419,20 +319,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B3EE65EC2F22BD1F0004C1D1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B3EE65F82F22BD210004C1D1 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B3EE66022F22BD210004C1D1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -470,20 +356,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B3EE65F62F22BD210004C1D1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B3EE66002F22BD210004C1D1 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -496,16 +368,6 @@
 			isa = PBXTargetDependency;
 			target = 86CDCF6E2F19179C009C81E7 /* Symbiot */;
 			targetProxy = 86CDCF872F19179D009C81E7 /* PBXContainerItemProxy */;
-		};
-		B3EE65FC2F22BD210004C1D1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B3EE65ED2F22BD1F0004C1D1 /* SymbiotWatch Watch App */;
-			targetProxy = B3EE65FB2F22BD210004C1D1 /* PBXContainerItemProxy */;
-		};
-		B3EE66062F22BD210004C1D1 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B3EE65ED2F22BD1F0004C1D1 /* SymbiotWatch Watch App */;
-			targetProxy = B3EE66052F22BD210004C1D1 /* PBXContainerItemProxy */;
 		};
 		B3EE660D2F22BD210004C1D1 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -648,7 +510,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 47446G94MH;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need your camera to showcase pur Symbiot ";
@@ -662,7 +524,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotLukas3;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				STRIP_PNG_TEXT = YES;
@@ -685,7 +547,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMPRESS_PNG_FILES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 47446G94MH;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need your camera to showcase pur Symbiot ";
@@ -699,7 +561,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotLukas3;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				STRIP_PNG_TEXT = YES;
@@ -718,7 +580,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
@@ -740,7 +602,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
@@ -761,10 +623,10 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.UITests;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -781,10 +643,10 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.UITests;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -804,18 +666,18 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 47446G94MH;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = SymbiotWatch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cz.mendelu.pef.VI2.SymbiotLukas3;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cz.mendelu.pef.VI2.SymbiotKuba2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotLukas3.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = watchos;
@@ -839,18 +701,18 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 47446G94MH;
+				DEVELOPMENT_TEAM = DW2PJC38L8;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = SymbiotWatch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cz.mendelu.pef.VI2.SymbiotLukas3;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = cz.mendelu.pef.VI2.SymbiotKuba2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotLukas3.watchkitapp;
+				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.SymbiotKuba2.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = watchos;
@@ -862,96 +724,6 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Release;
-		};
-		B3EE66122F22BD210004C1D1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.watchkitapp.Tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SymbiotWatch Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SymbiotWatch Watch App";
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Debug;
-		};
-		B3EE66132F22BD210004C1D1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.watchkitapp.Tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SymbiotWatch Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SymbiotWatch Watch App";
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Release;
-		};
-		B3EE66142F22BD210004C1D1 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.watchkitapp.UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				TEST_TARGET_NAME = "SymbiotWatch Watch App";
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Debug;
-		};
-		B3EE66152F22BD210004C1D1 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = VP5FJ79U54;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = cz.mendelu.pef.VI2.Symbiot.watchkitapp.UITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				TEST_TARGET_NAME = "SymbiotWatch Watch App";
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
@@ -1000,24 +772,6 @@
 			buildConfigurations = (
 				B3EE66102F22BD210004C1D1 /* Debug */,
 				B3EE66112F22BD210004C1D1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		B3EE66172F22BD210004C1D1 /* Build configuration list for PBXNativeTarget "SymbiotWatch Watch AppTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B3EE66122F22BD210004C1D1 /* Debug */,
-				B3EE66132F22BD210004C1D1 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		B3EE66182F22BD210004C1D1 /* Build configuration list for PBXNativeTarget "SymbiotWatch Watch AppUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B3EE66142F22BD210004C1D1 /* Debug */,
-				B3EE66152F22BD210004C1D1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

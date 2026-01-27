@@ -143,13 +143,13 @@ private extension SettingsView {
         }
     }
     
-    var overlayTitle: LocalizedStringResource {
+    var overlayTitle: LocalizedStringResource? {
         switch activeOverlay {
         case .backup: return "Backup"
         case .terms: return "Terms"
         case .deleteConfirmation: return "Warning"
         case .resetAR: return "Reset AR"
-        default: return ""
+        default: return nil
         }
     }
     
