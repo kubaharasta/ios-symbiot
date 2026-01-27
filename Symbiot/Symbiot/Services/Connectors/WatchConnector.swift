@@ -20,7 +20,7 @@ class WatchConnector: NSObject, WCSessionDelegate, WatchConnecting {
         
         // Activate on main thread to avoid crashes during initialization
         if Thread.isMainThread {
-            self.session.activate()
+        self.session.activate()
         } else {
             DispatchQueue.main.async { [weak self] in
                 self?.session.activate()

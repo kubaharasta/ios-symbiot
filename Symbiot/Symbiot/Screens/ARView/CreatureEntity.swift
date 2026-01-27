@@ -14,7 +14,7 @@ import Combine
 
 
 final class CreatureEntity: Entity {
-    
+
     private var leftEyeEntity: ModelEntity?
     private var rightEyeEntity: ModelEntity?
     private var mouthEntity: ModelEntity?
@@ -76,7 +76,7 @@ final class CreatureEntity: Entity {
         self.material.color = .init(tint: defaultColor, texture: nil)
         self.currentTint = defaultColor
 
-        
+
         
         // MENŠÍ TĚLO + lehký elipsoid (scale)
         body = ModelEntity(

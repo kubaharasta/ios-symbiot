@@ -39,7 +39,7 @@ struct WatchSettingsView: View {
                 )
                 .shadow(color: Colors.primary.opacity(0.6), radius: 8)
                 
-                Spacer()
+                        Spacer()
             }
             .padding(.horizontal)
         }

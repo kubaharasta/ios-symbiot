@@ -24,7 +24,7 @@ final class DIContainer: ObservableObject {
     func register<T, R>(_ type: T.Type, cached: Bool = false, service: @escaping () -> R) {
         let key = String(reflecting: type)
         resolvers[key] = service
-        
+
         if cached {
             shouldCache.insert(key)
         }
@@ -49,7 +49,7 @@ final class DIContainer: ObservableObject {
                 } else {
                     print("Resolving new instance of \(T.self).")
                 }
-                return service
+            return service
             }
         }
 

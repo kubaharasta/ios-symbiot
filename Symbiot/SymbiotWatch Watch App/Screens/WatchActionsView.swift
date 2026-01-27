@@ -37,14 +37,14 @@ struct WatchActionsView: View {
                     Button {
                         sendAction("feed")
                     } label: {
-                        actionCircle(icon: "fork.knife", label: "Feed", color: Colors.Stats.hunger)
+                    actionCircle(icon: "fork.knife", label: "Feed", color: Colors.Stats.hunger)
                     }
                     .buttonStyle(.plain)
                     
                     Button {
                         sendAction("play")
                     } label: {
-                        actionCircle(icon: "figure.australian.football", label: "Play", color: Colors.Stats.energy)
+                    actionCircle(icon: "figure.australian.football", label: "Play", color: Colors.Stats.energy)
                     }
                     .buttonStyle(.plain)
                 }
@@ -52,14 +52,14 @@ struct WatchActionsView: View {
                     Button {
                         sendAction("pet")
                     } label: {
-                        actionCircle(icon: "hand.raised.fill", label: "Pet", color: Colors.Stats.happiness)
+                    actionCircle(icon: "hand.raised.fill", label: "Pet", color: Colors.Stats.happiness)
                     }
                     .buttonStyle(.plain)
                     
                     Button {
                         sendAction("wash")
                     } label: {
-                        actionCircle(icon: "drop.fill", label: "Wash", color: Colors.Stats.cleanliness)
+                    actionCircle(icon: "drop.fill", label: "Wash", color: Colors.Stats.cleanliness)
                     }
                     .buttonStyle(.plain)
                 }

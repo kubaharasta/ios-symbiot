@@ -35,10 +35,10 @@ struct WatchStatsView: View {
                     statItem(icon: "drop.fill", name: "Cleanliness", value: state.currentCleanliness / 100.0, color: Colors.Stats.cleanliness)
                 } else {
                     // Fallback to default values if no symbiot loaded
-                    statItem(icon: "fork.knife", name: "Hunger", value: 0.4, color: Colors.Stats.hunger)
-                    statItem(icon: "bolt.fill", name: "Energy", value: 0.2, color: Colors.Stats.energy)
+                statItem(icon: "fork.knife", name: "Hunger", value: 0.4, color: Colors.Stats.hunger)
+                statItem(icon: "bolt.fill", name: "Energy", value: 0.2, color: Colors.Stats.energy)
                     statItem(icon: "heart.fill", name: "Happiness", value: 0.8, color: Colors.Stats.happiness)
-                    statItem(icon: "drop.fill", name: "Cleanliness", value: 0.6, color: Colors.Stats.cleanliness)
+                statItem(icon: "drop.fill", name: "Cleanliness", value: 0.6, color: Colors.Stats.cleanliness)
                 }
                 
                 Spacer()

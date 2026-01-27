@@ -38,4 +38,51 @@ final class SymbiotUITests: XCTestCase {
             XCUIApplication().launch()
         }
     }
+
+    // MARK: - Custom UI Tests
+
+    @MainActor
+    func testTabBarNavigation_betweenAllTabs() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let tabBar = app.tabBars.firstMatch
+
+        XCTAssertTrue(tabBar.buttons["Home"].exists)
+        XCTAssertTrue(tabBar.buttons["AR"].exists)
+        XCTAssertTrue(tabBar.buttons["Stats"].exists)
+
+        tabBar.buttons["AR"].tap()
+        tabBar.buttons["Stats"].tap()
+        tabBar.buttons["Home"].tap()
+    }
+
+    @MainActor
+    func testSettingsScreen_canBeOpenedAndClosed() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let settingsButton = app.buttons["Settings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 3.0))
+        settingsButton.tap()
+
+        let backButton = app.buttons["Back"]
+        XCTAssertTrue(backButton.waitForExistence(timeout: 3.0))
+        backButton.tap()
+
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 3.0))
+    }
+
+    @MainActor
+    func testHelpOverlay_showsOnInfoButtonTap() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let infoButton = app.buttons["info"].firstMatch
+        XCTAssertTrue(infoButton.waitForExistence(timeout: 5.0))
+        infoButton.tap()
+
+        let overlayTitle = app.staticTexts["Interact with your Symbiot"]
+        XCTAssertTrue(overlayTitle.waitForExistence(timeout: 5.0))
+    }
 }
