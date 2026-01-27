@@ -27,6 +27,8 @@ struct WatchSettingsView: View {
                     Toggle("Notifications", isOn: $notifications)
                         .tint(Colors.primary)
                     
+                    Divider()
+                    
                     Toggle("Haptics", isOn: $haptics)
                         .tint(Colors.primary)
                 }
@@ -37,9 +39,9 @@ struct WatchSettingsView: View {
                     RoundedRectangle(cornerRadius: 14)
                         .stroke(Colors.primary.opacity(0.6), lineWidth: 1.5)
                 )
-                .shadow(color: Colors.primary.opacity(0.6), radius: 8)
+                .shadow(color: Colors.primary.opacity(0.6), radius: 4)
                 
-                        Spacer()
+                Spacer()
             }
             .padding(.horizontal)
         }

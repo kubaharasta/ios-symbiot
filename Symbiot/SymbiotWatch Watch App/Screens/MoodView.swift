@@ -53,18 +53,17 @@ struct MoodView: View {
             }
             .padding(.horizontal)
 
-            Spacer(minLength: 0)
+            Spacer()
 
-            // Symbiot icon
-            Image(systemName: "teddybear.fill")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 90, height: 90)
-                .foregroundStyle(Colors.primary)
-                .shadow(color: Colors.primary.opacity(0.6), radius: 15)
-            
-            Spacer(minLength: 0)
-            
+            // Preview symbiota
+            WatchSymbiotPreview(
+                color: Colors.primary,
+                satisfaction: overallSatisfaction
+            )
+            .frame(width: 100, height: 100)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .shadow(color: Colors.primary.opacity(0.6), radius: 15)
+
             // Mood based on overall satisfaction
             Text(mood)
                 .font(.system(size: 14, weight: .bold))
@@ -97,6 +96,104 @@ struct MoodView: View {
     }
 }
 
+#if os(watchOS)
+private struct WatchSymbiotPreview: View {
+    let color: Color
+    let satisfaction: Double // 0.0 - 1.0
+    
+    var body: some View {
+        GeometryReader { geo in
+            let s = min(geo.size.width, geo.size.height)
+            
+            ZStack {
+                ZStack {
+                    // 1. tykadla
+                    Group {
+                        // levé
+                        VStack(spacing: -s * 0.02) {
+                            Circle()
+                                .fill(color)
+                                .frame(width: s * 0.15, height: s * 0.15)
+                            Capsule()
+                                .fill(color)
+                                .frame(width: s * 0.06, height: s * 0.35)
+                        }
+                        .rotationEffect(.degrees(-20))
+                        .offset(x: -s * 0.18, y: -s * 0.35)
+                        
+                        // pravé
+                        VStack(spacing: -s * 0.02) {
+                            Circle()
+                                .fill(color)
+                                .frame(width: s * 0.15, height: s * 0.15)
+                            Capsule()
+                                .fill(color)
+                                .frame(width: s * 0.06, height: s * 0.35)
+                        }
+                        .rotationEffect(.degrees(20))
+                        .offset(x: s * 0.18, y: -s * 0.35)
+                    }
+                    
+                    // hlava
+                    Ellipse()
+                        .fill(color)
+                        .frame(width: s * 0.85, height: s * 0.72)
+                    
+                    // oči
+                    HStack(spacing: s * 0.16) {
+                        EyeView(size: s * 0.22)
+                        EyeView(size: s * 0.22)
+                    }
+                    .offset(y: s * 0.02)
+                    
+                    // pusa
+                    mouthView(s: s)
+                        .offset(y: s * 0.16)
+                }
+                .offset(y: s * 0.1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+    
+    private struct EyeView: View {
+        let size: CGFloat
+        var body: some View {
+            ZStack(alignment: .topTrailing) {
+                Circle()
+                    .fill(.black)
+                Circle()
+                    .fill(.white.opacity(0.8))
+                    .frame(width: size * 0.25)
+                    .offset(x: -size * 0.15, y: size * 0.15)
+            }
+            .frame(width: size, height: size)
+        }
+    }
+    
+    @ViewBuilder
+    private func mouthView(s: CGFloat) -> some View {
+        if satisfaction > 0.6 {
+            Ellipse()
+                .trim(from: 0, to: 0.5)
+                .stroke(Color.black, lineWidth: s * 0.03)
+                .frame(width: s * 0.15, height: s * 0.1)
+                .rotationEffect(.degrees(0))
+        } else if satisfaction > 0.3 {
+            Capsule()
+                .fill(.black)
+                .frame(width: s * 0.1, height: s * 0.03)
+        } else {
+            Ellipse()
+                .trim(from: 0, to: 0.5)
+                .stroke(Color.black, lineWidth: s * 0.03)
+                .frame(width: s * 0.15, height: s * 0.1)
+                .rotationEffect(.degrees(180))
+                .offset(y: s * 0.05)
+        }
+    }
+}
+#endif
 #Preview {
     MoodView()
 }

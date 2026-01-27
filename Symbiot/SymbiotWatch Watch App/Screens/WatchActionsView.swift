@@ -76,7 +76,8 @@ struct WatchActionsView: View {
                     .font(.system(size: 24))
                     .frame(width: 30)
             }
-            .frame(width: 65, height: 65)
+            .frame(width: 60, height: 60)
+            .shadow(color: color, radius: 8)
             
             Text(label).font(.system(size: 10)).foregroundColor(Colors.Contrast.gray200)
         }
