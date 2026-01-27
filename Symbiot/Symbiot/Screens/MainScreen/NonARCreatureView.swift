@@ -13,6 +13,7 @@ struct NonARCreatureView: UIViewRepresentable {
     // Limity zoomu
     var minScale: Float = 1.0
     var maxScale: Float = 1.4
+    var visualState: CreatureVisualState
     var symbiotColor: UIColor?
     
     var isSleeping: Bool = false
@@ -124,19 +125,40 @@ struct NonARCreatureView: UIViewRepresentable {
     func updateUIView(_ uiView: ARView, context: Context) {
         enforceNonARMode(on: uiView, backgroundColor: backgroundColor)
 
-        if let color = symbiotColor, let creature = context.coordinator.creature {
+        guard let creature = context.coordinator.creature else { return }
+
+        if let color = symbiotColor {
             creature.setColor(color)
         }
 
-        if let creature = context.coordinator.creature {
-            if isSleeping {
-                creature.sleep()
-            } else {
-                creature.wakeUp()
-                creature.setExpression(expression)
-            }
+        switch visualState {
+
+        case .sleeping:
+            creature.sleep()
+            creature.stopCrying()
+
+        case .crying:
+            creature.wakeUp()
+            creature.startCrying()
+            creature.setExpression(.sad)
+
+        case .happy:
+            creature.wakeUp()
+            creature.stopCrying()
+            creature.setExpression(.happy)
+
+        case .neutral:
+            creature.wakeUp()
+            creature.stopCrying()
+            creature.setExpression(.neutral)
+
+        case .sad:
+            creature.wakeUp()
+            creature.stopCrying()
+            creature.setExpression(.sad)
         }
     }
+
 
 
 

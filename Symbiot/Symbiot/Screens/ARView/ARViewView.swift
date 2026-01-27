@@ -313,7 +313,7 @@ struct ARViewView: View {
         }
 
         // 2) pláč (priorita nad výrazem)
-        let shouldCry = symbiotViewModel.displayHunger <= 25.0
+        let shouldCry = symbiotViewModel.displayHunger <= 10.0
         if shouldCry {
             creature.startCrying()
             creature.setExpression(.sad) // ✅ vynutit

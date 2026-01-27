@@ -8,6 +8,14 @@
 import SwiftUI
 import Combine
 
+enum CreatureVisualState {
+    case sleeping
+    case crying
+    case happy
+    case neutral
+    case sad
+}
+
 struct MainScreenView: View {
     let onSettingsTap: () -> Void
     @Environment(SymbiotViewModel.self) private var viewModel
@@ -84,8 +92,7 @@ struct MainScreenView: View {
                             .shadow(color: primaryColor.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
-                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: viewModel.isSleeping,
-                                              expression: moodExpression)
+                            NonARCreatureView(visualState: creatureVisualState(), symbiotColor: symbiotUIColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                                 .padding(.zero)
                             
@@ -178,6 +185,27 @@ struct MainScreenView: View {
             
         }
     }
+    
+    
+
+    private func creatureVisualState() -> CreatureVisualState {
+        if viewModel.isSleeping {
+            return .sleeping
+        }
+
+        if viewModel.displayHunger <= 25 {
+            return .crying
+        }
+
+        if viewModel.displayHappiness >= 65 {
+            return .happy
+        } else if viewModel.displayHappiness <= 30 {
+            return .sad
+        } else {
+            return .neutral
+        }
+    }
+
     
     private func loadSymbiot() {
         symbiot = dataManager.fetchSymbiot()
