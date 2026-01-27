@@ -165,19 +165,25 @@ struct ARViewView: View {
                             }
                             
                            VStack(spacing: 2) {
-                            /*Text("Debug")
+                            //Text("Debug")
                             
                             // Animation buttons
-                            HStack(spacing: 12) {
+                            //HStack(spacing: 12) {
                                 
                                 /*Button("Jump") {
                                     arViewModel.creature?.playJumpAnimation()
                                 }*/
                                 
-                                Button("Sleep") {
-                                    arViewModel.creature?.sleep()
+                                Button(":)") {
+                                    arViewModel.creature?.setExpression(.happy)
                                 }
-                            
+                               Button(":l") {
+                                   arViewModel.creature?.setExpression(.neutral)
+                               }
+                               Button(":(") {
+                                   arViewModel.creature?.setExpression(.sad)
+                               }
+                            /*
                                 Button("Wake") {
                                     arViewModel.creature?.wakeUp()
                                     increaseStat(.energy, amount: 1000)

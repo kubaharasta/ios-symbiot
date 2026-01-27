@@ -18,6 +18,19 @@ final class CreatureEntity: Entity {
     private var leftEyeEntity: ModelEntity?
     private var rightEyeEntity: ModelEntity?
     private var mouthEntity: ModelEntity?
+    
+    enum Expression {
+        case happy   // U
+        case neutral // —
+        case sad     // ∩
+    }
+
+    private(set) var currentExpression: Expression = .neutral
+
+    private var mouthLeftCorner: ModelEntity?
+    private var mouthRightCorner: ModelEntity?
+    private var mouthBaseTransform: Transform = .identity
+
 
     private var awakeEyeMaterial = SimpleMaterial(color: .black, roughness: 0.2, isMetallic: false)
     private var sleepEyeMaterial = SimpleMaterial(color: .white, roughness: 0.25, isMetallic: false)
@@ -136,6 +149,19 @@ final class CreatureEntity: Entity {
             materials: [awakeEyeMaterial]
         )
 
+        // "koutky" pusy – dva malé boxy
+        let cornerMesh = MeshResource.generateBox(size: [0.006, 0.006, 0.003])
+        let leftCorner = ModelEntity(mesh: cornerMesh, materials: [awakeEyeMaterial])
+        let rightCorner = ModelEntity(mesh: cornerMesh, materials: [awakeEyeMaterial])
+
+        leftCorner.name = "mouth_corner_left"
+        rightCorner.name = "mouth_corner_right"
+
+        // uložit reference
+        self.mouthLeftCorner = leftCorner
+        self.mouthRightCorner = rightCorner
+
+        
         // ulož reference
         self.leftEyeEntity = leftEye
         self.rightEyeEntity = rightEye
@@ -146,11 +172,22 @@ final class CreatureEntity: Entity {
         head.addChild(rightEye)
         head.addChild(mouth)
 
+        // koutky přidáme jako děti mouth (budou se hýbat spolu)
+        mouth.addChild(leftCorner)
+        mouth.addChild(rightCorner)
+
+        // výchozí pozice koutků (v lokálním prostoru mouth)
+        leftCorner.position = [-0.010, 0, 0]
+        rightCorner.position = [0.010, 0, 0]
+
+        
         // Umístění obličeje víc dopředu (na "čumáček" koule)
         leftEye.position = [-0.030, 0.002, 0.060]
         rightEye.position = [0.030, 0.002, 0.060]
         mouth.position = [0, -0.020, 0.072]
 
+        self.mouthBaseTransform = mouth.transform
+        
         // Anténky
         let leftAntenna = makeAntenna(material: material)
         let rightAntenna = makeAntenna(material: material)
@@ -710,6 +747,69 @@ extension CreatureEntity {
 
         showZZZ()
     }
+    
+    func setExpression(_ expression: Expression, animated: Bool = true) {
+        guard let mouth = mouthEntity,
+              let left = mouthLeftCorner,
+              let right = mouthRightCorner
+        else { return }
+
+        currentExpression = expression
+
+        // reset na base
+        var mouthT = mouthBaseTransform
+        var leftPos = left.position
+        var rightPos = right.position
+        var leftRot = simd_quatf(angle: 0, axis: [0,0,1])
+        var rightRot = simd_quatf(angle: 0, axis: [0,0,1])
+
+        switch expression {
+        case .neutral:
+            // čárka, bez ohybu
+            leftPos.y = 0
+            rightPos.y = 0
+            mouthT.scale = [1.0, 1.0, 1.0]
+
+        case .happy:
+            // U: koutky výš, střed o chlup níž + lehké natočení koutků
+            leftPos.y = 0.004
+            rightPos.y = 0.004
+            mouthT.translation.y -= 0.002
+
+            leftRot = simd_quatf(angle: .pi/10, axis: [0,0,1])
+            rightRot = simd_quatf(angle: -.pi/10, axis: [0,0,1])
+
+        case .sad:
+            // ∩: koutky níž, střed výš + opačné natočení koutků
+            leftPos.y = -0.004
+            rightPos.y = -0.004
+            mouthT.translation.y += 0.002
+
+            leftRot = simd_quatf(angle: -.pi/10, axis: [0,0,1])
+            rightRot = simd_quatf(angle: .pi/10, axis: [0,0,1])
+        }
+
+        if animated {
+            mouth.move(to: mouthT, relativeTo: mouth.parent, duration: 0.18, timingFunction: .easeInOut)
+
+            var lt = left.transform
+            lt.translation = leftPos
+            lt.rotation = leftRot
+            left.move(to: lt, relativeTo: mouth, duration: 0.18, timingFunction: .easeInOut)
+
+            var rt = right.transform
+            rt.translation = rightPos
+            rt.rotation = rightRot
+            right.move(to: rt, relativeTo: mouth, duration: 0.18, timingFunction: .easeInOut)
+        } else {
+            mouth.transform = mouthT
+            left.position = leftPos
+            right.position = rightPos
+            left.transform.rotation = leftRot
+            right.transform.rotation = rightRot
+        }
+    }
+
 
     func wakeUp() {
         guard isSleeping else { return }
