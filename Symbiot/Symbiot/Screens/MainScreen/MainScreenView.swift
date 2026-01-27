@@ -19,6 +19,15 @@ struct MainScreenView: View {
     @State private var cancellables = Set<AnyCancellable>()
     #endif
     
+    private var moodExpression: CreatureEntity.Expression {
+        if viewModel.isSleeping { return .neutral }   // nebo nech poslední, jak chceš
+
+        let happiness = viewModel.displayHappiness
+        if happiness >= 70 { return .happy }
+        if happiness < 35 { return .sad }
+        return .neutral
+    }
+    
     private var primaryColor: Color {
         #if os(iOS)
         return colors.primary
@@ -75,7 +84,8 @@ struct MainScreenView: View {
                             .shadow(color: primaryColor.opacity(0.4), radius: 10, x: 0, y: 5)
                             
                             // 3D Symbiot bez AR kamery
-                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: viewModel.isSleeping)
+                            NonARCreatureView(symbiotColor: symbiotUIColor, isSleeping: viewModel.isSleeping,
+                                              expression: moodExpression)
                                 .clipShape(RoundedRectangle(cornerRadius: 18))
                                 .padding(.zero)
                             
@@ -165,6 +175,7 @@ struct MainScreenView: View {
                 cancellables.removeAll()
                 #endif
             }
+            
         }
     }
     
@@ -256,6 +267,9 @@ private struct HelpOverlay: View {
             .padding(.top, 100)
         }
     }
+    
+
+    
 }
 
 #Preview {

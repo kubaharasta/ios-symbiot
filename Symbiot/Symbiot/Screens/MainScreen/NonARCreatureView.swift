@@ -17,6 +17,8 @@ struct NonARCreatureView: UIViewRepresentable {
     
     var isSleeping: Bool = false
 
+    var expression: CreatureEntity.Expression = .neutral
+    
     var backgroundColor: UIColor = {
         if let cg = UIColor(named: "Background") {
             return cg
@@ -96,6 +98,10 @@ struct NonARCreatureView: UIViewRepresentable {
         } else {
             creature.wakeUp()
         }
+        
+        if !isSleeping {
+            creature.setExpression(expression)
+        }
 
         // Gesta
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handlePan(_:)))
@@ -122,15 +128,16 @@ struct NonARCreatureView: UIViewRepresentable {
             creature.setColor(color)
         }
 
-        // uspání/probuzení 
         if let creature = context.coordinator.creature {
             if isSleeping {
                 creature.sleep()
             } else {
                 creature.wakeUp()
+                creature.setExpression(expression)
             }
         }
     }
+
 
 
     // MARK: - Helpers
