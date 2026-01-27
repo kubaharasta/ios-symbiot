@@ -76,9 +76,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				DI/DIManager.swift,
+				Model/Calculators/StressCalculator.swift,
 				Model/EnvironmentType.swift,
 				"Model/StatSnapshotEntity+Extentions.swift",
-				Model/StressCalculator.swift,
 				Model/Symbiot.xcdatamodeld,
 				Services/Data/CoreDataManager.swift,
 				Services/Data/DataManaging.swift,
