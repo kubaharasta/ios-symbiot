@@ -310,6 +310,11 @@ struct ARViewView: View {
         Timer.publish(every: 0.5, on: .main, in: .common)
             .autoconnect()
             .sink { [self] _ in
+                // Pause color / UI updates while the interactions menu is open
+                if showActions {
+                    return
+                }
+
                 // Reload symbiot to get latest appearance
                 loadSymbiot()
                 
