@@ -214,6 +214,39 @@ final class CoreDataManager: DataManaging {
         
         save()
     }
+
+    func saveStatSnapshotInBackground(
+        for symbiotID: NSManagedObjectID,
+        hunger: Double,
+        energy: Double,
+        happiness: Double,
+        cleanliness: Double
+    ) {
+        container.performBackgroundTask { context in
+            do {
+                guard let symbiot = try? context.existingObject(with: symbiotID) as? SymbiotEntity else {
+                    return
+                }
+
+                let snapshot = StatSnapshotEntity(
+                    context: context,
+                    symbiot: symbiot,
+                    hunger: hunger,
+                    energy: energy,
+                    happiness: happiness,
+                    cleanliness: cleanliness
+                )
+
+                print("Background snapshot vytvořen v čase: \(snapshot.timestamp ?? Date())")
+
+                if context.hasChanges {
+                    try context.save()
+                }
+            } catch {
+                print("Background saveStatSnapshot error: \(error.localizedDescription)")
+            }
+        }
+    }
     
     func getStatSnapshots(lastDays days: Int, for symbiot: SymbiotEntity) -> [StatSnapshotEntity] {
         return StatSnapshotEntity.fetchLastDays(days, for: symbiot, context: context)

@@ -71,6 +71,17 @@ final class MockDataManager: DataManaging {
     
     func saveStatSnapshot(for symbiot: SymbiotEntity) {}
 
+    func saveStatSnapshotInBackground(
+        for symbiotID: NSManagedObjectID,
+        hunger: Double,
+        energy: Double,
+        happiness: Double,
+        cleanliness: Double
+    ) {
+        // Intentionally left blank for mock – no background persistence needed.
+        print("MockDataManager: saveStatSnapshotInBackground called (no-op)")
+    }
+
     func getStatSnapshots(lastDays days: Int, for symbiot: SymbiotEntity) -> [StatSnapshotEntity] { return [] }
 
     func cleanupOldSnapshots(keepDays: Int) {}

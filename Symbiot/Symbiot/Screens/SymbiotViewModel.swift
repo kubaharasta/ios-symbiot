@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import Combine
 import CoreHaptics
+import CoreData
 
 @MainActor
 @Observable
@@ -196,29 +197,34 @@ class SymbiotViewModel {
               let state = symbiot.state else {
             return
         }
-        
-        // Transfer display values to CoreData
+
+        // 1) Update current state on main context
         state.currentHunger = displayHunger
         state.currentEnergy = displayEnergy
         state.currentHappiness = displayHappiness
         state.currentCleanliness = displayCleanliness
         state.lastStatsUpdateAt = lastTickDate ?? Date()
-        
-        // Save to disk
+
+        // 2) Persist the current state on main context
         dataManager.saveSymbiot(symbiot)
-        
-        // NEW: create a historical snapshot whenever we persist the current state
-        dataManager.saveStatSnapshot(for: symbiot)
-        
-        // Update color in database
+
+        // 3) Offload historical snapshot creation to a background context
+        dataManager.saveStatSnapshotInBackground(
+            for: symbiot.objectID,
+            hunger: displayHunger,
+            energy: displayEnergy,
+            happiness: displayHappiness,
+            cleanliness: displayCleanliness
+        )
+
+        // 4) Keep color and watch updates on main thread
         #if os(iOS)
         ColorSchemeManager.shared.updateSymbiotColor(
             symbiot: symbiot,
             dataManager: dataManager,
             animated: false
         )
-        
-        // Send updated stats to watch
+
         let watchConnector: WatchConnecting = DIContainer.shared.resolve()
         watchConnector.sendCurrentStatsToWatch()
         #endif
