@@ -12,7 +12,7 @@ import Combine
 struct ARViewView: View {
     @State private var showActions = false
     
-    
+    @State private var lastAppliedExpression: CreatureEntity.Expression? = nil
     
     let onSettingsTap: () -> Void
     @State private var fetchedBallsCount = 0
@@ -173,7 +173,7 @@ struct ARViewView: View {
                                 /*Button("Jump") {
                                     arViewModel.creature?.playJumpAnimation()
                                 }*/
-                                
+                               /*
                                 Button(":)") {
                                     arViewModel.creature?.setExpression(.happy)
                                 }
@@ -182,7 +182,7 @@ struct ARViewView: View {
                                }
                                Button(":(") {
                                    arViewModel.creature?.setExpression(.sad)
-                               }
+                               }*/
                             /*
                                 Button("Wake") {
                                     arViewModel.creature?.wakeUp()
@@ -281,8 +281,10 @@ struct ARViewView: View {
                     arViewModel.creature?.sleep()
                 } else {
                     arViewModel.creature?.wakeUp()
+                    applyExpressionFromMood()   // ✅ po probuzení nastav výraz podle nálady
                 }
             }
+
             .onChange(of: arViewModel.creature != nil) { _, _ in
                 // když se creature teprve objeví, aplikuj aktuální stav
                 if symbiotViewModel.isSleeping {
@@ -290,7 +292,13 @@ struct ARViewView: View {
                 } else {
                     arViewModel.creature?.wakeUp()
                 }
+                applyExpressionFromMood()
+
             }
+            .onChange(of: symbiotViewModel.displayHappiness) { _, _ in
+                applyExpressionFromMood()
+            }
+
             
             
         }
@@ -309,6 +317,31 @@ struct ARViewView: View {
         symbiotViewModel.updateStat(stat, amount: amount)
     }
     
+    private func applyExpressionFromMood() {
+        guard let creature = arViewModel.creature else { return }
+
+        // pokud spí, výraz neřeš (nebo ho můžeš nastavit na neutral)
+        if symbiotViewModel.isSleeping { return }
+
+        let happiness = symbiotViewModel.displayHappiness
+
+        let expression: CreatureEntity.Expression
+        switch happiness {
+        case 70...100:
+            expression = .happy
+        case 0..<35:
+            expression = .sad
+        default:
+            expression = .neutral
+        }
+
+        // nevolat pořád dokola stejný výraz
+        if lastAppliedExpression != expression {
+            creature.setExpression(expression)
+            lastAppliedExpression = expression
+        }
+    }
+
     #if os(iOS)
     private func setupColorObserver() {
         // Observe when symbiot appearance changes in CoreData
