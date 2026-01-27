@@ -32,8 +32,21 @@ struct ARViewContainer: UIViewRepresentable {
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
         arView.session.run(config)
-
+        
         let anchor = AnchorEntity(world: .zero)
+        arView.scene.addAnchor(anchor)
+
+        let creature = CreatureEntity()
+        creature.position = [0, 0.1, 0]
+        anchor.addChild(creature)
+
+        viewModel.creature = creature
+        viewModel.creatureAnchor = anchor
+
+        anchor.isEnabled = false
+        context.coordinator.placeCreatureWhenPlaneFound()
+
+        /*let anchor = AnchorEntity(world: .zero)
 
         let creature = CreatureEntity()
         creature.position = [0, 0.1, 0]   // lokální offset v rámci anchoru
@@ -41,7 +54,7 @@ struct ARViewContainer: UIViewRepresentable {
         arView.scene.addAnchor(anchor)
 
         viewModel.creature = creature
-        viewModel.creatureAnchor = anchor
+        viewModel.creatureAnchor = anchor*/
         
         
         let tap = UITapGestureRecognizer(target: context.coordinator,
@@ -247,6 +260,36 @@ struct ARViewContainer: UIViewRepresentable {
             environmentCancellable?.cancel()
             #endif
         }
+        var placementTimer: Timer?
+
+        func placeCreatureWhenPlaneFound() {
+            placementTimer?.invalidate()
+            placementTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+                guard let self, let arView = self.arView else { return }
+
+                // střed obrazovky
+                let center = CGPoint(x: arView.bounds.midX, y: arView.bounds.midY)
+
+                let results = arView.raycast(from: center, allowing: .existingPlaneGeometry, alignment: .horizontal)
+                guard let first = results.first else { return }
+
+                let t = first.worldTransform
+                let pos = SIMD3<Float>(t.columns.3.x, t.columns.3.y, t.columns.3.z)
+
+                // posuň kotvu na nalezený plane
+                if let anchor = self.parent.viewModel.creatureAnchor {
+                    var tr = anchor.transform
+                    tr.translation = pos
+                    anchor.transform = tr
+                    anchor.isEnabled = true
+                }
+
+                // hotovo
+                self.placementTimer?.invalidate()
+                self.placementTimer = nil
+            }
+        }
+
         
         func setupResetObserver() {
             NotificationCenter.default.removeObserver(self, name: NSNotification.Name("ResetARSession"), object: nil)
