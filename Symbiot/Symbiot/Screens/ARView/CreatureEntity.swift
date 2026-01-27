@@ -81,6 +81,13 @@ final class CreatureEntity: Entity {
 
     private var leftLegBaseTransform: Transform = .identity
     private var rightLegBaseTransform: Transform = .identity
+    
+    // crying system
+    private var cryRoot: Entity?
+    private var crySubscription: Cancellable?
+    private var cryTime: Float = 0
+    private var isCrying: Bool = false
+
 
 
     required init() {
@@ -879,6 +886,105 @@ extension CreatureEntity {
             t.translation.y = 0.22 + bob
             t.rotation = simd_quatf(angle: sway, axis: [0, 1, 0])
             root.transform = t
+        }
+    }
+}
+
+
+// MARK: - Crying system (tears)
+extension CreatureEntity {
+
+    func startCrying() {
+        guard !isCrying else { return }
+        isCrying = true
+
+        // volitelně: výraz
+        setExpression(.sad)
+
+        if cryRoot == nil {
+            let root = Entity()
+            root.name = "cry_root"
+
+            // ✅ slzy patří k hlavě (lokální souřadnice budou sedět)
+            head.addChild(root)
+            root.position = .zero
+            cryRoot = root
+
+            // ✅ Unlit = vždycky viditelné (neřeší světla)
+            let tearMat = UnlitMaterial(color: UIColor.systemBlue.withAlphaComponent(0.64))
+
+            // trošku větší, ať to fakt vidíš
+            for i in 0..<16 {
+                let tear = ModelEntity(mesh: .generateSphere(radius: 0.006), materials: [tearMat])
+                tear.name = "tear_\(i)"
+                tear.isEnabled = false // ✅ důležité: první frame je spawnne
+                root.addChild(tear)
+            }
+        }
+
+        startCryUpdates()
+    }
+
+    func stopCrying() {
+        guard isCrying else { return }
+        isCrying = false
+
+        crySubscription?.cancel()
+        crySubscription = nil
+        cryTime = 0
+
+        // schovej slzy
+        cryRoot?.children.forEach { $0.isEnabled = false }
+    }
+
+    private func startCryUpdates() {
+        guard crySubscription == nil else { return }
+
+        // počkej na scene (když se volá moc brzo)
+        guard let scene = self.scene else {
+            DispatchQueue.main.async { [weak self] in self?.startCryUpdates() }
+            return
+        }
+
+        // ✅ pozice očí v lokálním prostoru HLAVY
+        // DŮLEŽITÉ: posuň Z víc dopředu, ať nejsou uvnitř hlavy (occlusion)
+        let leftEyeLocal  = SIMD3<Float>(-0.030, 0.002, 0.085)
+        let rightEyeLocal = SIMD3<Float>( 0.030, 0.002, 0.085)
+
+        crySubscription = scene.subscribe(to: SceneEvents.Update.self) { [weak self] ev in
+            guard let self, let cryRoot = self.cryRoot else { return }
+            guard self.isCrying else { return }
+
+            let dt = Float(ev.deltaTime)
+            self.cryTime += dt
+
+            for (idx, child) in cryRoot.children.enumerated() {
+                guard let tear = child as? ModelEntity else { continue }
+
+                // spawn
+                if !tear.isEnabled {
+                    tear.isEnabled = true
+
+                    let fromLeft = (idx % 2 == 0)
+                    let base = fromLeft ? leftEyeLocal : rightEyeLocal
+
+                    // jitter
+                    let jitterX = Float.random(in: -0.004...0.004)
+                    let jitterY = Float.random(in: -0.002...0.002)
+
+                    tear.position = base + SIMD3<Float>(jitterX, jitterY, 0)
+                    continue
+                }
+
+                // padání dolů + lehký drift
+                tear.position.y -= dt * 0.10
+                tear.position.x += sin(self.cryTime * 7 + Float(idx)) * dt * 0.01
+
+                // reset pod hlavou
+                if tear.position.y < -0.12 {
+                    tear.isEnabled = false
+                }
+            }
         }
     }
 }

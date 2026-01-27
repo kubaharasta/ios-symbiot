@@ -244,18 +244,23 @@ struct ARViewView: View {
                 //  propojení AR → staty
                 arViewModel.onApplePicked = {
                     increaseStatNoRefresh(.hunger, amount: 15)
-                    addedFood += 15
+                    //addedFood += 15
                 }
                 
                 arViewModel.onWashStroke = {
                         increaseStatNoRefresh(.cleanliness, amount: 1)
                     
-                        addedClean += 1
+                        //addedClean += 1
                     
                     }
                 arViewModel.onFetchCompleted = {
                     fetchedBallsCount += 1
                 }
+                
+                DispatchQueue.main.async {
+                    applyCreatureState()
+                }
+
                 print("env SymbiotViewModel:", ObjectIdentifier(symbiotViewModel))
 
                 
@@ -276,33 +281,51 @@ struct ARViewView: View {
                 cancellables.removeAll()
                 #endif
             }
-            .onChange(of: symbiotViewModel.isSleeping) { _, sleeping in
-                if sleeping {
-                    arViewModel.creature?.sleep()
-                } else {
-                    arViewModel.creature?.wakeUp()
-                    applyExpressionFromMood()   // ✅ po probuzení nastav výraz podle nálady
-                }
+            .onChange(of: symbiotViewModel.isSleeping) { _, _ in
+                applyCreatureState()
             }
-
             .onChange(of: arViewModel.creature != nil) { _, _ in
-                // když se creature teprve objeví, aplikuj aktuální stav
-                if symbiotViewModel.isSleeping {
-                    arViewModel.creature?.sleep()
-                } else {
-                    arViewModel.creature?.wakeUp()
-                }
-                applyExpressionFromMood()
-
+                applyCreatureState()
             }
             .onChange(of: symbiotViewModel.displayHappiness) { _, _ in
-                applyExpressionFromMood()
+                applyCreatureState()
             }
+            .onChange(of: symbiotViewModel.displayHunger) { _, _ in
+                applyCreatureState()
+            }
+
+
 
             
             
         }
     }
+    private func applyCreatureState() {
+        guard let creature = arViewModel.creature else { return }
+
+        // 1) spánek
+        if symbiotViewModel.isSleeping {
+            creature.sleep()
+            creature.stopCrying() // během spánku neplakat (volitelné, ale doporučené)
+            return
+        } else {
+            creature.wakeUp()
+        }
+
+        // 2) pláč (priorita nad výrazem)
+        let shouldCry = symbiotViewModel.displayHunger <= 25.0
+        if shouldCry {
+            creature.startCrying()
+            creature.setExpression(.sad) // ✅ vynutit
+            return
+        } else {
+            creature.stopCrying()
+        }
+
+        // 3) výraz z nálady
+        applyExpressionFromMood()
+    }
+
     
     private func loadSymbiot() {
         symbiot = dataManager.fetchSymbiot()
